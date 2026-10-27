@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block title %}Контакты проекта «Рядом»{% endblock %}
-{% block meta_description %}Контактная страница информационного проекта «Рядом». Ознакомьтесь с доступными способами связи и демонстрационной формой.{% endblock %}
+{% block meta_description %}Контакты проекта «Рядом»: телефон, Telegram, WhatsApp и форма обратной связи.{% endblock %}
 
 {% block content %}
 <section class="container page-hero">
@@ -13,14 +13,15 @@
     <h1>Мы на связи</h1>
 
     <p class="lead">
-        На этом этапе сайт находится в разработке.
-        Форма позволяет проверить интерфейс, но реальный канал
-        приёма обращений пока не подключён.
+        Выберите удобный способ связи с проектом «Рядом».
+        Контактные данные указаны в демонстрационных целях.
     </p>
 </section>
 
 <section class="container section">
     <div class="content">
+
+        <!-- Контакты проекта -->
         <section class="content-section">
             <h2>
                 <i class="fa-solid fa-comments" aria-hidden="true"></i>
@@ -28,18 +29,77 @@
             </h2>
 
             <p>
-                Для демонстрации формы перейдите на страницу обратной связи.
-                До подключения реального канала не отправляйте через сайт
-                персональные или чувствительные сведения.
+                Вы можете воспользоваться телефоном или перейти в мессенджер.
             </p>
+
+            <div class="contact-options">
+
+                <!-- Телефон -->
+                <a class="contact-card" href="tel:+79999999999">
+                    <span class="contact-icon">
+                        <i class="fa-solid fa-phone" aria-hidden="true"></i>
+                    </span>
+
+                    <span class="contact-info">
+                        <strong>Телефон</strong>
+                        <span>+7 (999) 999-99-99</span>
+                    </span>
+
+                    <i class="fa-solid fa-arrow-up-right-from-square contact-arrow"
+                       aria-hidden="true"></i>
+                </a>
+
+                <!-- Telegram -->
+                <a
+                    class="contact-card"
+                    href="https://t.me/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    <span class="contact-icon telegram-icon">
+                        <i class="fa-brands fa-telegram" aria-hidden="true"></i>
+                    </span>
+
+                    <span class="contact-info">
+                        <strong>Telegram</strong>
+                        <span>Перейти в Telegram</span>
+                    </span>
+
+                    <i class="fa-solid fa-arrow-up-right-from-square contact-arrow"
+                       aria-hidden="true"></i>
+                </a>
+
+                <!-- WhatsApp -->
+                <a
+                    class="contact-card"
+                    href="https://wa.me/79999999999"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    <span class="contact-icon whatsapp-icon">
+                        <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                    </span>
+
+                    <span class="contact-info">
+                        <strong>WhatsApp</strong>
+                        <span>Открыть WhatsApp</span>
+                    </span>
+
+                    <i class="fa-solid fa-arrow-up-right-from-square contact-arrow"
+                       aria-hidden="true"></i>
+                </a>
+
+            </div>
+
 
             <a class="button" href="{{ url_for('consultation') }}">
                 <i class="fa-solid fa-envelope" aria-hidden="true"></i>
-                Открыть форму
+                Открыть форму обратной связи
                 <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
             </a>
         </section>
 
+        <!-- Информация -->
         <section class="content-section">
             <h2>
                 <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
@@ -47,12 +107,93 @@
             </h2>
 
             <p>
-                У проекта пока нет подключённой службы поддержки,
-                которая принимает и обрабатывает обращения.
-                Не воспринимайте демонстрационную форму как заказ услуги
-                или подтверждение заявки.
+                Проект находится в разработке. Реальная служба поддержки
+                и обработка обращений пока не подключены. Не воспринимайте
+                демонстрационную форму как заказ услуги или подтверждение заявки.
             </p>
         </section>
     </div>
 </section>
+
+<style>
+    .contact-options {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin: 24px 0;
+    }
+
+    .contact-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        padding: 18px;
+        border: 1px solid var(--border, #e4e9e2);
+        border-radius: 18px;
+        background: var(--surface, #fff);
+        color: var(--text, #25312b);
+        text-decoration: none;
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .contact-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 28px rgba(38, 59, 43, .08);
+    }
+
+    .contact-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 44px;
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        background: #e5efe5;
+        color: #527b61;
+        font-size: 21px;
+    }
+
+    .telegram-icon {
+        color: #229ed9;
+        background: #e5f5fd;
+    }
+
+    .whatsapp-icon {
+        color: #25a45a;
+        background: #e5f7eb;
+    }
+
+    .contact-info {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    .contact-info strong {
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .contact-info > span {
+        overflow-wrap: anywhere;
+        color: var(--text-muted, #748078);
+        font-size: 12px;
+    }
+
+    .contact-arrow {
+        flex-shrink: 0;
+        color: var(--text-muted, #748078);
+        font-size: 12px;
+    }
+
+    @media (max-width: 800px) {
+        .contact-options {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
 {% endblock %}
