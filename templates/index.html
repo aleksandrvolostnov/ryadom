@@ -1,2091 +1,2384 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+{% extends "base.html" %}
 
-    <link
-        rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
-    >
+{% block title %}Рядом — сервисы и помощь рядом с вами{% endblock %}
 
-    <title>Ритуальные услуги в Москве — организация похорон | Рядом</title>
-    <meta name="description" content="Информационная платформа «Рядом»: организация похорон в Москве, ритуальный транспорт, принадлежности, документы, захоронение и кремация. Спокойные рекомендации и чек-лист первых действий.">
-    <meta name="robots" content="index, follow, max-image-preview:large">
-    <meta name="theme-color" content="#F6F5F1">
-    <link rel="canonical" href="{{ site_url }}/">
+{% block meta_description %}{{ site_name }} — каталог услуг и полезные руководства для организации важных дел в {{ site_city }}. Сравнивайте варианты, изучайте инструкции и обращайтесь за консультацией.{% endblock %}
 
-    <meta property="og:type" content="website">
-    <meta property="og:locale" content="ru_RU">
-    <meta property="og:site_name" content="{{ site_name }}">
-    <meta property="og:title" content="Ритуальные услуги в Москве — понятная информация от платформы «Рядом»">
-    <meta property="og:description" content="Узнайте, с чего начать организацию похорон, какие документы уточнить и как сравнивать ритуальные услуги в Москве.">
-    <meta property="og:url" content="{{ site_url }}/">
+{% block robots %}index, follow{% endblock %}
 
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": {{ site_name | tojson }},
-        "url": {{ (site_url ~ "/") | tojson }},
-        "inLanguage": "ru-RU",
-        "description": "Информационная платформа ритуальных услуг и организации похорон в Москве."
+{% block head_extra %}
+<link rel="canonical" href="{{ config.SITE_URL }}/">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Рядом — сервисы и помощь рядом с вами">
+<meta property="og:description" content="Каталог услуг, полезные инструкции и помощь в организации важных дел в {{ site_city }}.">
+<meta property="og:url" content="{{ config.SITE_URL }}/">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Рядом",
+  "url": "{{ config.SITE_URL }}/",
+  "description": "Каталог услуг и полезные руководства для жителей {{ site_city }}",
+  "inLanguage": "ru-RU",
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": "{{ config.SITE_URL }}/catalog?q={search_term_string}",
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+/* =========================================================
+   ГЛАВНАЯ СТРАНИЦА «РЯДОМ»
+   Палитра синхронизирована с темой из base.html.
+   ========================================================= */
+
+:root {
+    --forest-900: var(--text-primary, #24372F);
+    --forest-700: var(--accent-color, #315B49);
+    --sage-500: var(--accent-secondary, #78977C);
+    --sage-100: var(--surface-secondary, #DCE9DF);
+    --paper: var(--bg-primary, #F6F5F1);
+    --surface: var(--card-bg, #FFFEFA);
+    --sand-100: var(--surface-secondary, #F1E9DC);
+    --clay-500: var(--accent-warm, #BD7757);
+    --muted: var(--text-muted, #6B7770);
+    --border: var(--border-color, #E5E7DF);
+
+    /* Локальные переменные главной страницы.
+       Не переопределяют переменные base.html. */
+    --home-shadow-soft: 0 16px 45px rgba(36, 55, 47, .08);
+    --home-shadow-card: var(--shadow-card, 0 8px 26px rgba(36, 55, 47, .06));
+
+    --radius-sm: 14px;
+    --radius-md: 22px;
+    --radius-lg: 32px;
+    --radius-xl: 42px;
+}
+
+.home-page {
+    color: var(--forest-900);
+    background: var(--paper);
+    overflow: hidden;
+    color-scheme: light dark;
+}
+
+.home-page *,
+.home-page *::before,
+.home-page *::after {
+    box-sizing: border-box;
+}
+
+.home-page a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.home-page button,
+.home-page input,
+.home-page textarea,
+.home-page select {
+    font: inherit;
+}
+
+.home-page img {
+    max-width: 100%;
+}
+
+.home-container {
+    width: min(1180px, calc(100% - 48px));
+    margin-inline: auto;
+}
+
+.home-section {
+    padding: 88px 0;
+}
+
+.home-section--compact {
+    padding: 64px 0;
+}
+
+.home-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 18px;
+    color: var(--forest-700);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .12em;
+    line-height: 1.5;
+    text-transform: uppercase;
+}
+
+.home-eyebrow::before {
+    content: "";
+    width: 24px;
+    height: 2px;
+    background: var(--clay-500);
+    border-radius: 2px;
+}
+
+.home-title {
+    max-width: 800px;
+    margin: 0;
+    color: var(--forest-900);
+    font-size: clamp(30px, 4vw, 48px);
+    font-weight: 700;
+    letter-spacing: -.045em;
+    line-height: 1.12;
+}
+
+.home-subtitle {
+    max-width: 660px;
+    margin: 20px 0 0;
+    color: var(--muted);
+    font-size: 17px;
+    line-height: 1.8;
+}
+
+.home-section-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 28px;
+    margin-bottom: 38px;
+}
+
+.home-section-heading__text {
+    max-width: 720px;
+}
+
+.home-section-heading__link {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 9px;
+    color: var(--forest-700);
+    font-size: 14px;
+    font-weight: 700;
+    transition: gap .2s ease;
+}
+
+.home-section-heading__link:hover {
+    gap: 14px;
+}
+
+.home-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 14px 23px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: center;
+    transition: transform .2s ease, background .2s ease,
+        color .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+
+.home-button:hover {
+    transform: translateY(-2px);
+}
+
+.home-button--primary {
+    color: #fff;
+    background: var(--forest-700);
+    box-shadow: 0 8px 20px rgba(49, 91, 73, .16);
+}
+
+.home-button--primary:hover {
+    color: #fff;
+    background: var(--forest-900);
+}
+
+.home-button--secondary {
+    color: var(--forest-900);
+    background: var(--surface);
+    border-color: var(--border);
+}
+
+.home-button--secondary:hover {
+    background: var(--sage-100);
+    border-color: var(--sage-500);
+}
+
+.home-button--light {
+    color: var(--forest-900);
+    background: var(--surface);
+}
+
+.home-button--light:hover {
+    background: var(--sage-100);
+}
+
+.home-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.home-seo-headings {
+    margin: 0;
+    padding: 0;
+}
+
+/* =========================================================
+   ПЕРВЫЙ ЭКРАН
+   ========================================================= */
+
+.home-hero {
+    position: relative;
+    padding: 62px 0 54px;
+}
+
+.home-hero__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(330px, .88fr);
+    align-items: center;
+    gap: 56px;
+}
+
+.home-hero__content {
+    position: relative;
+    z-index: 2;
+}
+
+.home-hero__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 25px;
+    padding: 9px 14px;
+    color: var(--forest-700);
+    background: var(--sage-100);
+    border: 1px solid rgba(120, 151, 124, .18);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.home-hero__label-dot {
+    width: 7px;
+    height: 7px;
+    background: var(--sage-500);
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px rgba(120, 151, 124, .13);
+}
+
+.home-hero h1 {
+    max-width: 690px;
+    margin: 0;
+    color: var(--forest-900);
+    font-size: clamp(42px, 5.7vw, 72px);
+    font-weight: 700;
+    letter-spacing: -.065em;
+    line-height: 1.035;
+}
+
+.home-hero h1 span {
+    color: var(--forest-700);
+}
+
+.home-hero__description {
+    max-width: 550px;
+    margin: 25px 0 0;
+    color: var(--muted);
+    font-size: 17px;
+    line-height: 1.85;
+}
+
+.home-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 31px;
+}
+
+.home-hero__note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    max-width: 440px;
+    margin-top: 25px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.home-hero__note i {
+    margin-top: 3px;
+    color: var(--sage-500);
+}
+
+.home-hero__visual {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 440px;
+    isolation: isolate;
+}
+
+.home-hero__visual::before {
+    position: absolute;
+    z-index: -2;
+    width: min(390px, 100%);
+    aspect-ratio: 1;
+    background:
+        radial-gradient(circle at 35% 35%, rgba(220, 233, 223, .95), transparent 60%),
+        linear-gradient(145deg, var(--sage-100), var(--sand-100));
+    border-radius: 46% 54% 62% 38% / 42% 42% 58% 58%;
+    content: "";
+    animation: home-blob 12s ease-in-out infinite alternate;
+}
+
+.home-hero__orbit {
+    position: absolute;
+    width: 330px;
+    height: 330px;
+    border: 1px solid rgba(49, 91, 73, .15);
+    border-radius: 50%;
+}
+
+.home-hero__orbit::before,
+.home-hero__orbit::after {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: var(--clay-500);
+    border: 3px solid var(--paper);
+    border-radius: 50%;
+    content: "";
+}
+
+.home-hero__orbit::before {
+    top: 28px;
+    right: 52px;
+}
+
+.home-hero__orbit::after {
+    bottom: 42px;
+    left: 25px;
+    width: 7px;
+    height: 7px;
+    background: var(--sage-500);
+}
+
+.home-hero__main-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 245px;
+    min-height: 260px;
+    padding: 30px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 36px;
+    box-shadow: var(--home-shadow-soft);
+    text-align: center;
+    backdrop-filter: blur(12px);
+    animation: home-float 6s ease-in-out infinite;
+}
+
+.home-hero__illustration {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 90px;
+    height: 90px;
+    margin-bottom: 20px;
+    color: var(--forest-700);
+    background: var(--sage-100);
+    border-radius: 28px;
+    font-size: 37px;
+}
+
+.home-hero__main-card strong {
+    color: var(--forest-900);
+    font-size: 18px;
+    line-height: 1.35;
+}
+
+.home-hero__main-card p {
+    margin: 10px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.home-hero__float-card {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 14px 17px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    box-shadow: var(--home-shadow-card);
+}
+
+.home-hero__float-card--top {
+    top: 47px;
+    right: 0;
+    animation: home-float 5s ease-in-out infinite;
+}
+
+.home-hero__float-card--bottom {
+    bottom: 37px;
+    left: 0;
+    animation: home-float 5.5s ease-in-out infinite reverse;
+}
+
+.home-hero__float-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    color: var(--forest-700);
+    background: var(--sage-100);
+    border-radius: 12px;
+}
+
+.home-hero__float-card strong {
+    display: block;
+    color: var(--forest-900);
+    font-size: 12px;
+}
+
+.home-hero__float-card small {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+/* =========================================================
+   ПОЛОСА ПРЕИМУЩЕСТВ
+   ========================================================= */
+
+.home-trust {
+    padding: 24px 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+}
+
+.home-trust__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.home-trust__item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.home-trust__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    color: var(--forest-700);
+    background: var(--sage-100);
+    border-radius: 14px;
+    font-size: 16px;
+}
+
+.home-trust__item strong {
+    display: block;
+    color: var(--forest-900);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.home-trust__item span {
+    display: block;
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* =========================================================
+   КАТЕГОРИИ УСЛУГ
+   ========================================================= */
+
+.home-services {
+    background: var(--paper);
+}
+
+.home-services__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.home-service-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 260px;
+    padding: 27px;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+
+.home-service-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--sage-500);
+    box-shadow: var(--home-shadow-soft);
+}
+
+.home-service-card__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.home-service-card__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    color: var(--forest-700);
+    background: var(--sage-100);
+    border-radius: 17px;
+    font-size: 22px;
+}
+
+.home-service-card:nth-child(2) .home-service-card__icon,
+.home-service-card:nth-child(5) .home-service-card__icon {
+    color: var(--clay-500);
+    background: var(--sand-100);
+}
+
+.home-service-card__number {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.home-service-card h3 {
+    margin: 24px 0 0;
+    color: var(--forest-900);
+    font-size: 19px;
+    letter-spacing: -.025em;
+    line-height: 1.35;
+}
+
+.home-service-card p {
+    margin: 11px 0 22px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.75;
+}
+
+.home-service-card__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: auto;
+    color: var(--forest-700);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.home-service-card__link i {
+    transition: transform .2s ease;
+}
+
+.home-service-card:hover .home-service-card__link i {
+    transform: translateX(4px);
+}
+
+/* =========================================================
+   ИНФОРМАЦИОННЫЙ БЛОК
+   ========================================================= */
+
+.home-notice {
+    padding: 0 0 28px;
+}
+
+.home-notice__box {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 23px;
+    padding: 30px 34px;
+    overflow: hidden;
+    background: var(--sand-100);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+}
+
+.home-notice__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    color: var(--clay-500);
+    background: var(--surface);
+    border-radius: 19px;
+    font-size: 23px;
+}
+
+.home-notice__text h3 {
+    margin: 0;
+    color: var(--forest-900);
+    font-size: 19px;
+    line-height: 1.4;
+}
+
+.home-notice__text p {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.75;
+}
+
+/* =========================================================
+   ЭТАПЫ РАБОТЫ
+   ========================================================= */
+
+.home-process {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+}
+
+.home-process__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.home-process-step {
+    position: relative;
+    padding: 25px 21px;
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+.home-process-step__number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    color: #fff;
+    background: var(--forest-700);
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.home-process-step h3 {
+    margin: 21px 0 0;
+    color: var(--forest-900);
+    font-size: 16px;
+    line-height: 1.45;
+}
+
+.home-process-step p {
+    margin: 10px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* =========================================================
+   ПОЛЕЗНЫЕ РУКОВОДСТВА
+   ========================================================= */
+
+.home-guides {
+    background: var(--paper);
+}
+
+.home-guides__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(280px, .75fr);
+    gap: 28px;
+    align-items: start;
+}
+
+.home-guide-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.home-guide-item {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    padding: 21px 23px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+.home-guide-item:hover {
+    transform: translateY(-2px);
+    border-color: var(--sage-500);
+    box-shadow: var(--home-shadow-card);
+}
+
+.home-guide-item__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    color: var(--forest-700);
+    background: var(--sage-100);
+    border-radius: 15px;
+    font-size: 18px;
+}
+
+.home-guide-item__content {
+    min-width: 0;
+    flex: 1;
+}
+
+.home-guide-item h3 {
+    margin: 0;
+    color: var(--forest-900);
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.home-guide-item p {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.home-guide-item__arrow {
+    color: var(--sage-500);
+    font-size: 15px;
+}
+
+.home-guides-aside {
+    padding: 31px;
+    color: #fff;
+    background: var(--forest-900);
+    border-radius: var(--radius-lg);
+}
+
+.home-guides-aside__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    color: var(--forest-900);
+    background: var(--sage-100);
+    border-radius: 17px;
+    font-size: 21px;
+}
+
+.home-guides-aside h3 {
+    margin: 23px 0 0;
+    color: #fff;
+    font-size: 24px;
+    letter-spacing: -.035em;
+    line-height: 1.25;
+}
+
+.home-guides-aside p {
+    margin: 14px 0 24px;
+    color: rgba(255, 255, 255, .78);
+    font-size: 13px;
+    line-height: 1.85;
+}
+
+.home-guides-aside .home-button {
+    width: 100%;
+}
+
+/* =========================================================
+   ПРИНЦИПЫ ПЛАТФОРМЫ
+   ========================================================= */
+
+.home-principles {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+}
+
+.home-principles__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+}
+
+.home-principle {
+    padding: 10px 0;
+}
+
+.home-principle__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    color: var(--forest-700);
+    background: var(--sage-100);
+    border-radius: 17px;
+    font-size: 20px;
+}
+
+.home-principle h3 {
+    margin: 19px 0 0;
+    color: var(--forest-900);
+    font-size: 17px;
+    line-height: 1.45;
+}
+
+.home-principle p {
+    margin: 10px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.85;
+}
+
+/* Скрытый тематический блок сохранён для совместимости. */
+.home-topic-panel {
+    display: none !important;
+}
+
+/* =========================================================
+   FAQ
+   ========================================================= */
+
+.home-faq {
+    background: var(--paper);
+}
+
+.home-faq__layout {
+    display: grid;
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    gap: 65px;
+    align-items: start;
+}
+
+.home-faq__intro {
+    position: sticky;
+    top: 30px;
+}
+
+.home-faq__intro .home-title {
+    font-size: clamp(30px, 3.5vw, 42px);
+}
+
+.home-faq__intro p:not(.home-eyebrow) {
+    margin: 17px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.85;
+}
+
+.home-faq__list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.home-faq details {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    transition: border-color .2s ease;
+}
+
+.home-faq details[open] {
+    border-color: var(--sage-500);
+}
+
+.home-faq summary {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 22px 24px;
+    color: var(--forest-900);
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.6;
+    list-style: none;
+}
+
+.home-faq summary::-webkit-details-marker {
+    display: none;
+}
+
+.home-faq summary::after {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    color: var(--forest-700);
+    background: var(--sage-100);
+    border-radius: 50%;
+    content: "+";
+    font-size: 19px;
+    font-weight: 400;
+    transition: transform .2s ease;
+}
+
+.home-faq details[open] summary::after {
+    transform: rotate(45deg);
+}
+
+.home-faq__answer {
+    padding: 0 24px 23px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+.home-faq__answer p {
+    margin: 0;
+}
+
+/* =========================================================
+   ФОРМА КОНСУЛЬТАЦИИ
+   ========================================================= */
+
+.home-contact {
+    padding: 0 0 88px;
+    background: var(--paper);
+}
+
+.home-contact__panel {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, .82fr);
+    gap: 48px;
+    padding: 49px;
+    overflow: hidden;
+    background: var(--sage-100);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+}
+
+.home-contact__content {
+    position: relative;
+    z-index: 1;
+}
+
+.home-contact__content .home-title {
+    max-width: 520px;
+    font-size: clamp(30px, 3.8vw, 45px);
+}
+
+.home-contact__content > p:not(.home-eyebrow) {
+    max-width: 500px;
+    margin: 18px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+.home-contact__benefits {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    margin: 27px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.home-contact__benefits li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: var(--forest-900);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.home-contact__benefits i {
+    margin-top: 3px;
+    color: var(--forest-700);
+}
+
+.home-contact__form {
+    position: relative;
+    z-index: 1;
+    align-self: center;
+    padding: 27px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 25px;
+    box-shadow: var(--home-shadow-card);
+}
+
+.home-contact__form h3 {
+    margin: 0;
+    color: var(--forest-900);
+    font-size: 19px;
+    line-height: 1.4;
+}
+
+.home-contact__form > p {
+    margin: 8px 0 23px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.home-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.home-form-field label {
+    color: var(--forest-900);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.home-form-field input,
+.home-form-field textarea,
+.home-form-field select {
+    width: 100%;
+    min-height: 48px;
+    padding: 13px 15px;
+    color: var(--forest-900);
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    outline: none;
+    font-size: 13px;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.home-form-field textarea {
+    min-height: 92px;
+    resize: vertical;
+}
+
+.home-form-field input:focus,
+.home-form-field textarea:focus,
+.home-form-field select:focus {
+    border-color: var(--sage-500);
+    box-shadow: 0 0 0 3px rgba(120, 151, 124, .13);
+}
+
+.home-form-field input::placeholder,
+.home-form-field textarea::placeholder {
+    color: var(--muted);
+    opacity: .85;
+}
+
+.home-contact__form .home-button {
+    width: 100%;
+    margin-top: 4px;
+}
+
+.home-form-privacy {
+    margin: 13px 0 0;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+.home-form-privacy a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.home-flash {
+    margin-bottom: 16px;
+    padding: 13px 15px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.home-flash--success {
+    color: #24533A;
+    background: #E4F2E7;
+    border-color: #C4E2CA;
+}
+
+.home-flash--error {
+    color: #8B3D31;
+    background: #F9E8E3;
+    border-color: #EBC9C0;
+}
+
+/* =========================================================
+   ТЁМНАЯ ТЕМА
+   Используется при системной настройке тёмной темы.
+   Если base.html управляет темой через класс, см. примечание ниже.
+   ========================================================= */
+
+@media (prefers-color-scheme: dark) {
+    .home-page {
+        color-scheme: dark;
     }
-    </script>
-
-    <style>
-        :root {
-            --forest-900: #24372F;
-            --forest-700: #315B49;
-            --sage-500: #78977C;
-            --sage-100: #DCE9DF;
-            --paper: #F6F5F1;
-            --surface: #FFFEFA;
-            --sand-100: #F1E9DC;
-            --clay-500: #BD7757;
-            --muted: #6B7770;
-            --border: #E5E7DF;
-            --radius-xl: 30px;
-            --radius-lg: 22px;
-            --radius-md: 15px;
-            --shadow: 0 18px 50px rgba(36, 55, 47, .07);
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        html {
-            scroll-behavior: smooth;
-            scroll-padding-top: 120px;
-        }
-
-        body {
-            margin: 0;
-            background: var(--paper);
-            color: var(--forest-900);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
-            font-size: 16px;
-            line-height: 1.65;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        a {
-            color: inherit;
-            text-decoration: none;
-        }
-
-        button, input, select {
-            font: inherit;
-        }
-
-        button, a {
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        a:focus-visible,
-        button:focus-visible,
-        input:focus-visible,
-        select:focus-visible {
-            outline: 3px solid var(--sage-500);
-            outline-offset: 4px;
-        }
-
-        .container {
-            width: min(1160px, calc(100% - 48px));
-            margin-inline: auto;
-        }
-
-        .section {
-            padding: 88px 0;
-        }
-
-        .eyebrow {
-            display: inline-flex;
-            align-items: center;
-            gap: 9px;
-            margin: 0 0 18px;
-            color: var(--forest-700);
-            font-size: 12px;
-            font-weight: 750;
-            letter-spacing: .12em;
-            text-transform: uppercase;
-        }
-
-        .eyebrow::before {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: var(--clay-500);
-            content: "";
-        }
-
-        h1, h2, h3, p {
-            margin-top: 0;
-        }
-
-        h1, h2, h3 {
-            color: var(--forest-900);
-            letter-spacing: -.045em;
-        }
-
-        h1 {
-            max-width: 760px;
-            margin-bottom: 22px;
-            font-size: clamp(40px, 6.2vw, 76px);
-            font-weight: 650;
-            line-height: 1.04;
-        }
-
-        h2 {
-            margin-bottom: 18px;
-            font-size: clamp(30px, 4vw, 47px);
-            font-weight: 640;
-            line-height: 1.13;
-        }
-
-        h3 {
-            font-size: 21px;
-            font-weight: 650;
-            line-height: 1.3;
-        }
-
-        .lead {
-            max-width: 650px;
-            color: var(--muted);
-            font-size: 18px;
-            line-height: 1.75;
-        }
-
-        .section-intro {
-            max-width: 720px;
-            margin-bottom: 38px;
-        }
-
-        .section-intro p {
-            color: var(--muted);
-        }
-
-        .button {
-            display: inline-flex;
-            min-height: 52px;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            padding: 14px 22px;
-            border: 1px solid transparent;
-            border-radius: 999px;
-            background: var(--forest-700);
-            color: white;
-            font-weight: 650;
-            cursor: pointer;
-            transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
-        }
-
-        .button:hover {
-            transform: translateY(-2px);
-            background: var(--forest-900);
-            box-shadow: 0 10px 24px rgba(36, 55, 47, .14);
-        }
-
-        .button-light {
-            border-color: var(--border);
-            background: var(--surface);
-            color: var(--forest-900);
-        }
-
-        .button-light:hover {
-            background: white;
-        }
-
-        .visually-hidden {
-            display: none !important;
-        }
-
-        /* Иконки Font Awesome */
-        .service-icon i,
-        .float-icon i,
-        .note-icon i,
-        .trust-check i,
-        .symbol i,
-        .button i,
-        .card-link i,
-        .notice > i {
-            line-height: 1;
-        }
-
-        .service-icon i {
-            font-size: 22px;
-        }
-
-        .float-icon i {
-            font-size: 18px;
-        }
-
-        .note-icon i,
-        .trust-check i {
-            font-size: 13px;
-        }
-
-        .symbol i {
-            font-size: 25px;
-        }
-
-        .button i,
-        .card-link i {
-            font-size: 13px;
-            transition: transform .2s ease;
-        }
-
-        .button:hover i.fa-arrow-right,
-        .card-link:hover i.fa-arrow-right {
-            transform: translateX(3px);
-        }
-
-        .notice > i {
-            flex-shrink: 0;
-            margin-top: 4px;
-            color: var(--forest-700);
-            font-size: 17px;
-        }
-
-        .principle-card .symbol {
-            display: flex;
-            align-items: center;
-            min-height: 34px;
-        }
-
-        /* Логотип: увеличенный размер */
-        .brand-logo {
-            display: block;
-            width: 112px;
-            height: 112px;
-            flex: 0 0 112px;
-            object-fit: contain;
-            border-radius: 10px;
-        }
-
-        .header {
-            position: sticky;
-            z-index: 100;
-            top: 0;
-            border-bottom: 1px solid rgba(229, 231, 223, .85);
-            background: rgba(246, 245, 241, .94);
-            -webkit-backdrop-filter: blur(18px);
-            backdrop-filter: blur(18px);
-        }
-
-        .nav {
-            position: relative;
-            display: flex;
-            min-height: 128px;
-            align-items: center;
-            justify-content: space-between;
-            gap: 24px;
-        }
-
-        .brand {
-            display: inline-flex;
-            align-items: center;
-            gap: 0;
-            flex-shrink: 0;
-        }
-
-        .brand-name {
-            display: block;
-            font-size: 20px;
-            font-weight: 750;
-            letter-spacing: -.05em;
-            line-height: 1.15;
-        }
-
-        .brand-caption {
-            display: block;
-            margin-top: 4px;
-            color: var(--muted);
-            font-size: 11px;
-            letter-spacing: .01em;
-        }
-
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 27px;
-            color: #526158;
-            font-size: 14px;
-        }
-
-        .nav-links a:not(.button):hover {
-            color: var(--forest-700);
-        }
-
-        .nav-links .button {
-            min-height: 44px;
-            padding: 10px 17px;
-            font-size: 13px;
-        }
-
-        .menu-toggle {
-            display: none;
-            width: 44px;
-            height: 44px;
-            flex-shrink: 0;
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
-            gap: 5px;
-            padding: 0;
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            background: var(--surface);
-            color: var(--forest-900);
-            cursor: pointer;
-        }
-
-        .menu-toggle span {
-            display: block;
-            width: 19px;
-            height: 2px;
-            border-radius: 2px;
-            background: currentColor;
-            transition: transform .2s ease, opacity .2s ease;
-        }
-
-        .menu-toggle[aria-expanded="true"] span:first-child {
-            transform: translateY(7px) rotate(45deg);
-        }
-
-        .menu-toggle[aria-expanded="true"] span:nth-child(2) {
-            opacity: 0;
-        }
-
-        .menu-toggle[aria-expanded="true"] span:last-child {
-            transform: translateY(-7px) rotate(-45deg);
-        }
-
-        .hero {
-            position: relative;
-            overflow: hidden;
-            padding: 72px 0 82px;
-        }
-
-        .hero::before,
-        .hero::after {
-            position: absolute;
-            border: 1px solid rgba(120, 151, 124, .22);
-            border-radius: 50%;
-            content: "";
-            pointer-events: none;
-        }
-
-        .hero::before {
-            top: -180px;
-            right: -140px;
-            width: 570px;
-            height: 570px;
-        }
-
-        .hero::after {
-            top: -80px;
-            right: -40px;
-            width: 380px;
-            height: 380px;
-        }
-
-        .hero-grid {
-            position: relative;
-            z-index: 1;
-            display: grid;
-            grid-template-columns: 1.13fr .87fr;
-            align-items: center;
-            gap: 50px;
-        }
-
-        .hero-copy {
-            padding: 18px 0;
-        }
-
-        .hero h1 span {
-            color: var(--forest-700);
-        }
-
-        .hero-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin-top: 30px;
-        }
-
-        .hero-note {
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            max-width: 470px;
-            margin-top: 24px;
-            color: var(--muted);
-            font-size: 13px;
-        }
-
-        .note-icon {
-            display: grid;
-            width: 24px;
-            height: 24px;
-            flex-shrink: 0;
-            place-items: center;
-            border-radius: 50%;
-            background: var(--sage-100);
-            color: var(--forest-700);
-        }
-
-        .hero-art {
-            position: relative;
-            display: grid;
-            min-height: 420px;
-            place-items: center;
-        }
-
-        .art-orbit {
-            position: absolute;
-            width: min(100%, 440px);
-            aspect-ratio: 1;
-            border: 1px solid #D8E1D6;
-            border-radius: 50%;
-            animation: orbit 34s linear infinite;
-        }
-
-        .art-orbit::before,
-        .art-orbit::after {
-            position: absolute;
-            border: 1px solid #D8E1D6;
-            border-radius: 50%;
-            content: "";
-        }
-
-        .art-orbit::before { inset: 34px; }
-        .art-orbit::after { inset: 72px; }
-
-        .art-center {
-            position: relative;
-            display: grid;
-            width: 245px;
-            height: 290px;
-            align-content: center;
-            justify-items: center;
-            border: 1px solid rgba(255, 255, 255, .8);
-            border-radius: 120px 120px 36px 36px;
-            background: linear-gradient(145deg, #E3EBDD, #D2E0D1);
-            box-shadow: var(--shadow);
-        }
-
-        .art-plant {
-            position: relative;
-            width: 115px;
-            height: 145px;
-        }
-
-        .art-plant .stem {
-            position: absolute;
-            bottom: 7px;
-            left: 56px;
-            width: 3px;
-            height: 110px;
-            transform: rotate(4deg);
-            border-radius: 4px;
-            background: var(--forest-700);
-        }
-
-        .leaf {
-            position: absolute;
-            width: 47px;
-            height: 24px;
-            border-radius: 100% 0 100% 0;
-            background: #78977C;
-        }
-
-        .leaf.one {
-            top: 28px;
-            left: 13px;
-            transform: rotate(12deg);
-        }
-
-        .leaf.two {
-            top: 51px;
-            left: 54px;
-            transform: rotate(78deg);
-            background: #557D60;
-        }
-
-        .leaf.three {
-            top: 72px;
-            left: 4px;
-            transform: rotate(7deg);
-            background: #9BB39A;
-        }
-
-        .leaf.four {
-            top: 95px;
-            left: 54px;
-            transform: rotate(80deg);
-            background: #315B49;
-        }
-
-        .art-caption {
-            margin: 8px 0 0;
-            color: var(--forest-700);
-            font-size: 13px;
-            font-weight: 650;
-        }
-
-        .floating-card {
-            position: absolute;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            max-width: calc(100% - 10px);
-            padding: 15px 17px;
-            border: 1px solid rgba(229, 231, 223, .9);
-            border-radius: 17px;
-            background: rgba(255, 254, 250, .96);
-            box-shadow: 0 12px 35px rgba(36, 55, 47, .08);
-            animation: float 5s ease-in-out infinite;
-        }
-
-        .floating-card.top {
-            top: 42px;
-            right: 0;
-        }
-
-        .floating-card.bottom {
-            bottom: 42px;
-            left: -5px;
-            animation-delay: -2s;
-        }
-
-        .float-icon {
-            display: grid;
-            width: 40px;
-            height: 40px;
-            flex-shrink: 0;
-            place-items: center;
-            border-radius: 13px;
-            background: var(--sage-100);
-            color: var(--forest-700);
-            font-size: 19px;
-        }
-
-        .floating-card strong,
-        .floating-card small {
-            display: block;
-        }
-
-        .floating-card strong { font-size: 13px; }
-
-        .floating-card small {
-            margin-top: 3px;
-            color: var(--muted);
-            font-size: 11px;
-        }
-
-        .trust-strip {
-            padding: 23px 0;
-            border-top: 1px solid var(--border);
-            border-bottom: 1px solid var(--border);
-            background: rgba(255, 254, 250, .55);
-        }
-
-        .trust-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 25px;
-        }
-
-        .trust-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            color: #536258;
-            font-size: 14px;
-        }
-
-        .trust-check {
-            display: grid;
-            width: 32px;
-            height: 32px;
-            flex-shrink: 0;
-            place-items: center;
-            border-radius: 50%;
-            background: var(--sage-100);
-            color: var(--forest-700);
-        }
-
-        /* Карточки услуг */
-        .service-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 18px;
-        }
-
-        .service-card {
-            position: relative;
-            display: flex;
-            min-width: 0;
-            min-height: 255px;
-            flex-direction: column;
-            overflow: hidden;
-            padding: 27px;
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            background: var(--surface);
-            transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
-        }
-
-        .service-card:hover {
-            transform: translateY(-5px);
-            border-color: #CBD9CA;
-            box-shadow: var(--shadow);
-        }
-
-        .service-icon {
-            display: grid;
-            width: 52px;
-            height: 52px;
-            margin-bottom: 25px;
-            place-items: center;
-            border-radius: 17px;
-            background: var(--sage-100);
-            color: var(--forest-700);
-            font-size: 23px;
-        }
-
-        .service-card:nth-child(2) .service-icon,
-        .service-card:nth-child(5) .service-icon {
-            background: var(--sand-100);
-        }
-
-        .service-card h3 { margin-bottom: 10px; }
-
-        .service-card p {
-            margin-bottom: 20px;
-            color: var(--muted);
-            font-size: 14px;
-        }
-
-        .card-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            margin-top: auto;
-            color: var(--forest-700);
-            font-size: 14px;
-            font-weight: 700;
-        }
-
-        .notice {
-            display: flex;
-            align-items: flex-start;
-            gap: 12px;
-            margin-top: 22px;
-            padding: 16px 18px;
-            border: 1px solid var(--border);
-            border-radius: var(--radius-md);
-            background: rgba(255, 254, 250, .6);
-            color: var(--muted);
-            font-size: 13px;
-        }
-
-        .notice strong { color: var(--forest-900); }
-
-        .steps-section { background: #EBEFE8; }
-
-        .steps-grid {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 16px;
-        }
-
-        .step-card {
-            min-width: 0;
-            padding: 25px 22px;
-            border: 1px solid rgba(255, 255, 255, .8);
-            border-radius: var(--radius-lg);
-            background: rgba(255, 254, 250, .72);
-        }
-
-        .step-number {
-            display: grid;
-            width: 38px;
-            height: 38px;
-            margin-bottom: 24px;
-            place-items: center;
-            border-radius: 13px;
-            background: var(--forest-700);
-            color: white;
-            font-size: 13px;
-            font-weight: 750;
-        }
-
-        .step-card h3 { font-size: 18px; }
-
-        .step-card p {
-            margin-bottom: 0;
-            color: var(--muted);
-            font-size: 14px;
-        }
-
-        .guide-grid {
-            display: grid;
-            grid-template-columns: .9fr 1.1fr;
-            align-items: start;
-            gap: 60px;
-        }
-
-        .guide-aside {
-            position: sticky;
-            top: 145px;
-            padding: 33px;
-            border-radius: var(--radius-xl);
-            background: var(--forest-900);
-            color: white;
-        }
-
-        .guide-aside h2 {
-            color: white;
-            font-size: clamp(28px, 3vw, 38px);
-        }
-
-        .guide-aside p { color: #D2DDD4; }
-
-        .guide-aside .button {
-            margin-top: 12px;
-            background: #DCE9DF;
-            color: var(--forest-900);
-        }
-
-        .guide-list {
-            margin: 0;
-            padding: 0;
-            list-style: none;
-        }
-
-        .guide-list li {
-            display: grid;
-            grid-template-columns: 36px minmax(0, 1fr);
-            gap: 15px;
-            padding: 21px 0;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .guide-list li:first-child { padding-top: 0; }
-
-        .guide-list .number {
-            display: grid;
-            width: 34px;
-            height: 34px;
-            place-items: center;
-            border-radius: 50%;
-            background: var(--sand-100);
-            color: var(--forest-700);
-            font-size: 13px;
-            font-weight: 750;
-        }
-
-        .guide-list h3 {
-            margin-bottom: 6px;
-            font-size: 17px;
-        }
-
-        .guide-list p {
-            margin-bottom: 0;
-            color: var(--muted);
-            font-size: 14px;
-        }
-
-        .principles { background: var(--sand-100); }
-
-        .principle-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 18px;
-        }
-
-        .principle-card {
-            padding: 28px;
-            border: 1px solid rgba(255, 255, 255, .7);
-            border-radius: var(--radius-lg);
-            background: rgba(255, 254, 250, .65);
-        }
-
-        .principle-card .symbol {
-            margin-bottom: 20px;
-            color: var(--clay-500);
-            font-size: 27px;
-        }
-
-        .principle-card h3 { margin-bottom: 10px; }
-
-        .principle-card p {
-            margin-bottom: 0;
-            color: var(--muted);
-            font-size: 14px;
-        }
-
-        .topic-section {
-            display: none !important;
-            padding: 0;
-        }
-
-        .topic-panel {
-            padding: clamp(24px, 4vw, 42px);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-xl);
-            background: var(--surface);
-            box-shadow: var(--shadow);
-        }
-
-        .topic-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 22px 34px;
-            margin-top: 26px;
-        }
-
-        .topic-item h3 {
-            margin: 0 0 8px;
-            font-size: 1.08rem;
-            line-height: 1.4;
-        }
-
-        .topic-item p {
-            margin: 0;
-            color: var(--muted);
-            font-size: .96rem;
-        }
-
-        .topic-links {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 9px;
-            margin-top: 25px;
-        }
-
-        .topic-links a {
-            display: inline-flex;
-            align-items: center;
-            padding: 8px 12px;
-            border: 1px solid var(--border);
-            border-radius: 999px;
-            background: var(--paper);
-            font-size: .9rem;
-            transition: border-color .2s ease, background .2s ease;
-        }
-
-        .topic-links a:hover {
-            border-color: var(--sage-500);
-            background: var(--sage-100);
-        }
-
-        .faq-list {
-            max-width: 850px;
-            margin: 0 auto;
-            border-top: 1px solid var(--border);
-        }
-
-        .faq-list details { border-bottom: 1px solid var(--border); }
-
-        .faq-list summary {
-            position: relative;
-            padding: 22px 42px 22px 0;
-            color: var(--forest-900);
-            font-size: 17px;
-            font-weight: 650;
-            cursor: pointer;
-            list-style: none;
-        }
-
-        .faq-list summary::-webkit-details-marker { display: none; }
-
-        .faq-list summary::after {
-            position: absolute;
-            top: 20px;
-            right: 3px;
-            display: grid;
-            width: 24px;
-            height: 24px;
-            place-items: center;
-            color: var(--forest-700);
-            font-family: "Font Awesome 6 Free";
-            font-size: 16px;
-            font-weight: 900;
-            content: "\f067";
-        }
-
-        .faq-list details[open] summary::after {
-            content: "\f068";
-        }
-
-        .faq-list details p {
-            max-width: 760px;
-            padding: 0 25px 20px 0;
-            margin-bottom: 0;
-            color: var(--muted);
-            font-size: 15px;
-        }
-
-        .contact-section { padding-top: 20px; }
-
-        .contact-panel {
-            position: relative;
-            display: grid;
-            grid-template-columns: 1fr .85fr;
-            gap: 45px;
-            overflow: hidden;
-            padding: 52px;
-            border-radius: var(--radius-xl);
-            background: var(--sage-100);
-        }
-
-        .contact-panel::after {
-            position: absolute;
-            right: -100px;
-            bottom: -180px;
-            width: 340px;
-            height: 340px;
-            border: 1px solid rgba(49, 91, 73, .18);
-            border-radius: 50%;
-            content: "";
-            pointer-events: none;
-        }
-
-        .contact-copy {
-            position: relative;
-            z-index: 1;
-        }
-
-        .contact-copy h2 { font-size: clamp(30px, 4vw, 44px); }
-
-        .contact-copy p {
-            max-width: 450px;
-            color: #52675A;
-        }
-
-        .contact-form {
-            position: relative;
-            z-index: 1;
-            min-width: 0;
-            padding: 25px;
-            border: 1px solid rgba(255, 255, 255, .85);
-            border-radius: var(--radius-lg);
-            background: var(--surface);
-        }
-
-        .form-field { margin-bottom: 15px; }
-
-        .form-field label {
-            display: block;
-            margin-bottom: 7px;
-            font-size: 13px;
-            font-weight: 700;
-        }
-
-        .form-field input,
-        .form-field select {
-            width: 100%;
-            min-height: 48px;
-            padding: 12px 14px;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            background: white;
-            color: var(--forest-900);
-        }
-
-        .form-field input::placeholder { color: #9AA49D; }
-
-        .consent {
-            display: grid;
-            grid-template-columns: 18px minmax(0, 1fr);
-            align-items: start;
-            gap: 9px;
-            margin: 16px 0;
-            color: var(--muted);
-            font-size: 12px;
-            line-height: 1.55;
-        }
-
-        .consent input {
-            margin-top: 4px;
-            accent-color: var(--forest-700);
-        }
-
-        .contact-form .button { width: 100%; }
-
-        .form-notice {
-            margin-bottom: 18px;
-            padding: 13px 15px;
-            border-radius: 12px;
-            font-size: 13px;
-        }
-
-        .form-notice.success {
-            background: var(--sage-100);
-            color: var(--forest-900);
-        }
-
-        .form-notice.error {
-            background: #F8E6DE;
-            color: #783D2B;
-        }
-
-        .form-footnote {
-            margin: 12px 0 0;
-            color: var(--muted);
-            font-size: 11px;
-            line-height: 1.5;
-        }
-
-        .footer { padding: 40px 0 25px; }
-
-        .footer-main {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 30px;
-            padding-bottom: 28px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .footer-copy {
-            max-width: 420px;
-            margin-top: 12px;
-            color: var(--muted);
-            font-size: 13px;
-        }
-
-        .footer-links {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 18px;
-            color: var(--muted);
-            font-size: 13px;
-        }
-
-        .footer-bottom {
-            display: flex;
-            justify-content: space-between;
-            gap: 20px;
-            padding-top: 20px;
-            color: var(--muted);
-            font-size: 12px;
-        }
-
-        .footer-bottom p { margin-bottom: 0; }
-
-        .fade-in { animation: fadeIn .65s ease both; }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-8px); }
-        }
-
-        @keyframes orbit {
-            to { transform: rotate(360deg); }
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(12px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* Планшеты */
-        @media (max-width: 950px) {
-            .nav {
-                min-height: 116px;
-                gap: 14px;
-            }
-
-            .brand-logo {
-                width: 100px;
-                height: 100px;
-                flex-basis: 100px;
-            }
-
-            .menu-toggle {
-                display: inline-flex;
-                margin-left: auto;
-            }
-
-            .nav-links {
-                display: none;
-                position: absolute;
-                top: calc(100% + 1px);
-                left: 0;
-                right: 0;
-                z-index: 110;
-                flex-direction: column;
-                align-items: stretch;
-                gap: 4px;
-                padding: 14px;
-                border: 1px solid var(--border);
-                border-radius: 0 0 20px 20px;
-                background: var(--surface);
-                box-shadow: 0 16px 32px rgba(36, 55, 47, .12);
-                color: var(--forest-900);
-            }
-
-            .nav-links.is-open { display: flex; }
-
-            .nav-links a:not(.button) {
-                display: block;
-                padding: 12px;
-                border-radius: 10px;
-                font-size: 15px;
-            }
-
-            .nav-links a:not(.button):hover {
-                background: var(--sage-100);
-            }
-
-            .nav-links .button {
-                width: 100%;
-                min-height: 46px;
-                margin-top: 5px;
-                font-size: 14px;
-            }
-
-            .hero-grid {
-                grid-template-columns: 1fr .8fr;
-                gap: 20px;
-            }
-
-            .hero-art { min-height: 360px; }
-            .art-center { transform: scale(.85); }
-            .floating-card.top { right: -4px; }
-
-            .service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .guide-grid { gap: 30px; }
-
-            .contact-panel {
-                padding: 35px;
-                gap: 25px;
-            }
-        }
-
-        @media (max-width: 680px) {
-            html { scroll-padding-top: 90px; }
-
-            .container {
-                width: min(calc(100% - 32px), 560px);
-            }
-
-            .section { padding: 62px 0; }
-
-            .nav {
-                min-height: 88px;
-                gap: 12px;
-            }
-
-            .brand { gap: 0; }
-
-            .brand-logo {
-                display: block;
-                width: 80px;
-                height: 80px;
-                flex: 0 0 80px;
-                object-fit: contain;
-            }
-
-            .brand-name { font-size: 19px; }
-            .brand-caption { display: none; }
-
-            .menu-toggle {
-                width: 44px;
-                height: 44px;
-            }
-
-            .hero { padding: 48px 0 55px; }
-            .hero-grid { grid-template-columns: minmax(0, 1fr); }
-
-            h1 { font-size: clamp(38px, 10vw, 54px); }
-            h2 { font-size: clamp(29px, 8vw, 38px); }
-            .lead { font-size: 16px; }
-
-            .hero-actions {
-                align-items: stretch;
-                flex-direction: column;
-            }
-
-            .hero-actions .button { width: 100%; }
-
-            .hero-art {
-                min-height: 330px;
-                margin-top: -4px;
-            }
-
-            .art-orbit { width: min(315px, 90vw); }
-            .art-center { transform: scale(.82); }
-
-            .floating-card.top {
-                top: 12px;
-                right: 0;
-            }
-
-            .floating-card.bottom {
-                bottom: 12px;
-                left: 0;
-            }
-
-            .floating-card { padding: 10px 12px; }
-            .float-icon { width: 34px; height: 34px; }
-
-            .trust-grid {
-                grid-template-columns: minmax(0, 1fr);
-                gap: 14px;
-            }
-
-            .service-grid,
-            .steps-grid,
-            .principle-grid,
-            .guide-grid,
-            .contact-panel,
-            .topic-grid {
-                grid-template-columns: minmax(0, 1fr);
-            }
-
-            .service-card {
-                min-height: auto;
-                padding: 23px;
-            }
-
-            .service-icon { margin-bottom: 17px; }
-
-            .guide-aside {
-                position: static;
-                padding: 27px;
-            }
-
-            .topic-section { padding-bottom: 0; }
-
-            .contact-panel {
-                padding: 25px 18px;
-                gap: 20px;
-            }
-
-            .contact-form { padding: 20px 16px; }
-
-            .footer-main,
-            .footer-bottom {
-                flex-direction: column;
-            }
-
-            .footer-links { gap: 12px 18px; }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            *,
-            *::before,
-            *::after {
-                scroll-behavior: auto !important;
-                animation-duration: .01ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: .01ms !important;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-<div class="visually-hidden" aria-hidden="true">
-
-    <h1 class="header_stick">
-        Ритуальные услуги в Москве
-    </h1>
-
-    <h2>Ритуальные услуги</h2>
-    <h2>Ритуальные услуги в Москве</h2>
-    <h2>Организация похорон в Москве</h2>
-    <h2>Похороны в Москве: порядок действий</h2>
-    <h2>Поминки в Москве</h2>
-    <h2>Цифровая платформа ритуальных услуг</h2>
-    <h2>Стоимость организации похорон</h2>
-    <h2>Ритуальные агентства Москвы</h2>
-    <h2>Документы для организации похорон</h2>
-    <h2>Организация кремации в Москве</h2>
-    <h2>Организация захоронения в Москве</h2>
-    <h2>Ритуальный транспорт в Москве</h2>
-    <h2>Гробы и ритуальные принадлежности</h2>
-    <h2>Венки и траурные композиции</h2>
-    <h2>Залы для прощания в Москве</h2>
-    <h2>Сравнение предложений ритуальных организаций</h2>
-    <h2>Как выбрать ритуальную службу</h2>
-    <h2>Как проверить ритуальную организацию</h2>
-    <h2>Организация похорон под ключ</h2>
-    <h2>Информационная платформа «Рядом»</h2>
-
-</div>
-
-<header class="header">
-    <nav class="nav container" aria-label="Основная навигация">
-        <a class="brand" href="/" aria-label="Рядом — главная">
-            <img
-                class="brand-logo"
-                src="/img/logo.png"
-                width="112"
-                height="112"
-                alt="Логотип платформы Рядом"
-            >
-        </a>
-
-        <button
-            class="menu-toggle"
-            type="button"
-            aria-label="Открыть меню"
-            aria-expanded="false"
-            aria-controls="primary-menu"
-        >
-            <span></span>
-            <span></span>
-            <span></span>
-        </button>
-
-        <div class="nav-links" id="primary-menu">
-            <a href="{{ url_for('catalog') }}">Каталог услуг</a>
-            <a href="{{ url_for('guides') }}">Полезные статьи</a>
-            <a href="{{ url_for('checklist') }}">Чек-лист</a>
-            <a href="{{ url_for('about') }}">О платформе</a>
-            <a class="button" href="{{ url_for('contacts') }}">
-                Контакты <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-            </a>
-        </div>
-    </nav>
-</header>
-
-<main id="top">
-
-    <section class="hero">
-        <div class="container hero-grid">
-            <div class="hero-copy fade-in">
-                <p class="eyebrow">Информационная платформа · {{ site_city }}</p>
-
-                <h1>
-                    Организация похорон —
-                    <span>понятно и без лишней спешки</span>
-                </h1>
-
-                <p class="lead">
-                    Когда приходится заниматься организацией прощания,
-                    важно понимать, что делать в первую очередь, какие
-                    услуги существуют и на какие вопросы стоит обратить
-                    внимание.
+
+    .home-page .home-hero__main-card,
+    .home-page .home-hero__float-card,
+    .home-page .home-service-card,
+    .home-page .home-guide-item,
+    .home-page .home-faq details,
+    .home-page .home-contact__form,
+    .home-page .home-trust {
+        background: var(--surface);
+        border-color: var(--border);
+    }
+
+    .home-page .home-notice__box,
+    .home-page .home-contact__panel {
+        background: var(--sand-100);
+        border-color: var(--border);
+    }
+
+    .home-page .home-process {
+        background: var(--surface);
+        border-color: var(--border);
+    }
+
+    .home-page .home-process-step {
+        background: var(--paper);
+        border-color: var(--border);
+    }
+
+    .home-page .home-guides-aside {
+        background: var(--surface);
+        color: var(--forest-900);
+        border: 1px solid var(--border);
+    }
+
+    .home-page .home-guides-aside h3 {
+        color: var(--forest-900);
+    }
+
+    .home-page .home-guides-aside p {
+        color: var(--muted);
+    }
+
+    .home-page .home-guides-aside__icon {
+        color: var(--forest-700);
+        background: var(--sage-100);
+    }
+
+    .home-page .home-button--light {
+        color: var(--forest-900);
+        background: var(--paper);
+        border-color: var(--border);
+    }
+
+    .home-page .home-button--secondary {
+        color: var(--forest-900);
+        background: var(--surface);
+        border-color: var(--border);
+    }
+
+    .home-page .home-form-field input,
+    .home-page .home-form-field textarea,
+    .home-page .home-form-field select {
+        color: var(--forest-900);
+        background: var(--paper);
+        border-color: var(--border);
+    }
+
+    .home-page .home-flash--success {
+        color: var(--forest-900);
+        background: var(--sage-100);
+        border-color: var(--border);
+    }
+
+    .home-page .home-flash--error {
+        color: var(--forest-900);
+        background: var(--surface);
+        border-color: var(--border);
+    }
+
+    .home-page .home-hero__visual::before {
+        opacity: .6;
+    }
+
+    .home-page .home-hero__orbit {
+        border-color: var(--border);
+    }
+}
+
+/* =========================================================
+   АНИМАЦИИ
+   ========================================================= */
+
+@keyframes home-float {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-9px);
+    }
+}
+
+@keyframes home-blob {
+    0% {
+        border-radius: 46% 54% 62% 38% / 42% 42% 58% 58%;
+        transform: rotate(0deg);
+    }
+    100% {
+        border-radius: 56% 44% 42% 58% / 52% 58% 42% 48%;
+        transform: rotate(8deg);
+    }
+}
+
+/* =========================================================
+   АДАПТИВНОСТЬ
+   ========================================================= */
+
+@media (max-width: 1000px) {
+    .home-section {
+        padding: 72px 0;
+    }
+
+    .home-hero {
+        padding-top: 45px;
+    }
+
+    .home-hero__layout {
+        grid-template-columns: minmax(0, 1fr) minmax(280px, .8fr);
+        gap: 25px;
+    }
+
+    .home-hero__visual {
+        min-height: 380px;
+    }
+
+    .home-hero__orbit {
+        width: 280px;
+        height: 280px;
+    }
+
+    .home-hero__main-card {
+        width: 215px;
+        min-height: 235px;
+    }
+
+    .home-hero__float-card--top {
+        right: -5px;
+    }
+
+    .home-hero__float-card--bottom {
+        left: -5px;
+    }
+
+    .home-trust__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .home-services__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .home-process__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .home-contact__panel {
+        padding: 35px;
+        gap: 28px;
+    }
+
+    .home-faq__layout {
+        gap: 35px;
+    }
+}
+
+@media (max-width: 700px) {
+    .home-container {
+        width: min(100% - 32px, 560px);
+    }
+
+    .home-section {
+        padding: 58px 0;
+    }
+
+    .home-section--compact {
+        padding: 45px 0;
+    }
+
+    .home-section-heading {
+        display: block;
+        margin-bottom: 28px;
+    }
+
+    .home-section-heading__link {
+        margin-top: 18px;
+    }
+
+    .home-hero {
+        padding: 35px 0 42px;
+    }
+
+    .home-hero__layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .home-hero h1 {
+        font-size: clamp(40px, 10vw, 58px);
+    }
+
+    .home-hero__description {
+        font-size: 15px;
+    }
+
+    .home-hero__visual {
+        min-height: 340px;
+        margin-top: 5px;
+    }
+
+    .home-hero__orbit {
+        width: 255px;
+        height: 255px;
+    }
+
+    .home-hero__main-card {
+        width: 205px;
+        min-height: 225px;
+        padding: 24px;
+    }
+
+    .home-hero__illustration {
+        width: 75px;
+        height: 75px;
+        font-size: 30px;
+    }
+
+    .home-hero__float-card {
+        padding: 11px 12px;
+    }
+
+    .home-hero__float-card--top {
+        top: 23px;
+        right: 0;
+    }
+
+    .home-hero__float-card--bottom {
+        bottom: 22px;
+        left: 0;
+    }
+
+    .home-hero__float-card strong {
+        font-size: 11px;
+    }
+
+    .home-hero__float-card small {
+        font-size: 9px;
+    }
+
+    .home-trust {
+        padding: 20px 0;
+    }
+
+    .home-trust__grid {
+        gap: 17px 12px;
+    }
+
+    .home-trust__item {
+        align-items: flex-start;
+        gap: 9px;
+    }
+
+    .home-trust__icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 11px;
+        font-size: 13px;
+    }
+
+    .home-trust__item strong {
+        font-size: 11px;
+    }
+
+    .home-trust__item span {
+        font-size: 10px;
+    }
+
+    .home-services__grid,
+    .home-process__grid,
+    .home-principles__grid {
+        grid-template-columns: 1fr;
+        gap: 13px;
+    }
+
+    .home-service-card {
+        min-height: auto;
+        padding: 23px;
+    }
+
+    .home-service-card h3 {
+        margin-top: 19px;
+    }
+
+    .home-notice__box {
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 15px;
+        padding: 22px;
+        border-radius: 23px;
+    }
+
+    .home-notice__icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        font-size: 18px;
+    }
+
+    .home-notice__text h3 {
+        font-size: 16px;
+    }
+
+    .home-notice__box > .home-button {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+
+    .home-process-step {
+        padding: 22px;
+    }
+
+    .home-guides__layout {
+        grid-template-columns: 1fr;
+        gap: 22px;
+    }
+
+    .home-guide-item {
+        gap: 12px;
+        padding: 17px;
+    }
+
+    .home-guide-item__icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 13px;
+        font-size: 15px;
+    }
+
+    .home-guide-item h3 {
+        font-size: 13px;
+    }
+
+    .home-guide-item p {
+        font-size: 11px;
+    }
+
+    .home-guides-aside {
+        padding: 26px;
+    }
+
+    .home-principle {
+        padding: 8px 0;
+    }
+
+    .home-faq__layout {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+    .home-faq__intro {
+        position: static;
+    }
+
+    .home-faq summary {
+        padding: 18px;
+        font-size: 13px;
+    }
+
+    .home-faq__answer {
+        padding: 0 18px 19px;
+        font-size: 12px;
+    }
+
+    .home-contact {
+        padding-bottom: 58px;
+    }
+
+    .home-contact__panel {
+        grid-template-columns: 1fr;
+        gap: 27px;
+        padding: 25px 19px;
+        border-radius: 27px;
+    }
+
+    .home-contact__form {
+        padding: 22px 17px;
+    }
+
+    .home-button {
+        min-height: 49px;
+        padding: 13px 18px;
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 380px) {
+    .home-container {
+        width: calc(100% - 24px);
+    }
+
+    .home-hero h1 {
+        font-size: 38px;
+    }
+
+    .home-hero__actions {
+        flex-direction: column;
+    }
+
+    .home-hero__actions .home-button {
+        width: 100%;
+    }
+
+    .home-hero__float-card {
+        gap: 7px;
+        padding: 9px;
+    }
+
+    .home-hero__float-icon {
+        width: 31px;
+        height: 31px;
+        border-radius: 10px;
+    }
+
+    .home-trust__grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-page *,
+    .home-page *::before,
+    .home-page *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="home-page">
+
+    <div class="home-seo-headings visually-hidden">
+        <h1>Рядом — каталог услуг и помощь в {{ site_city }}</h1>
+        <h2>Каталог услуг в {{ site_city }}</h2>
+        <h2>Как выбрать подходящую организацию</h2>
+        <h2>Как сравнить стоимость услуг</h2>
+        <h2>Организация и сопровождение</h2>
+        <h2>Подбор и оформление необходимых товаров</h2>
+        <h2>Транспортные услуги</h2>
+        <h2>Памятники и мемориальные изделия</h2>
+        <h2>Организация церемонии</h2>
+        <h2>Документы и оформление</h2>
+        <h2>Первые шаги: полезная инструкция</h2>
+        <h2>Из чего складывается стоимость услуг</h2>
+        <h2>Какие документы могут понадобиться</h2>
+        <h2>Как получить консультацию</h2>
+        <h2>Как работает сервис Рядом</h2>
+        <h2>Ответы на часто задаваемые вопросы</h2>
+        <h2>Консультация по выбору услуг</h2>
+    </div>
+
+    <!-- Первый экран -->
+    <section class="home-hero">
+        <div class="home-container home-hero__layout">
+            <div class="home-hero__content">
+                <div class="home-hero__label">
+                    <span class="home-hero__label-dot"></span>
+                    Понятный выбор без лишней суеты
+                </div>
+
+                <h1>Важные решения. <span>Рядом с вами.</span></h1>
+
+                <p class="home-hero__description">
+                    Находите подходящие услуги, разбирайтесь в деталях
+                    и планируйте следующие шаги с помощью понятного
+                    каталога и полезных инструкций.
                 </p>
 
-                <p class="lead">
-                    «Рядом» помогает разобраться в последовательности
-                    действий и основных направлениях ритуальных услуг
-                    в Москве.
-                </p>
-
-                <div class="hero-actions">
-                    <a class="button" href="{{ url_for('checklist') }}">
-                        Разобраться по шагам <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                <div class="home-hero__actions">
+                    <a class="home-button home-button--primary"
+                       href="{{ url_for('catalog') }}">
+                        <span>Перейти в каталог</span>
+                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                     </a>
-                    <a class="button button-light" href="{{ url_for('catalog') }}">
-                        Посмотреть услуги
+
+                    <a class="home-button home-button--secondary"
+                       href="{{ url_for('guides') }}">
+                        <i class="fa-regular fa-compass" aria-hidden="true"></i>
+                        <span>Полезные инструкции</span>
                     </a>
                 </div>
 
-                <div class="hero-note">
-                    <span class="note-icon" aria-hidden="true">
-                        <i class="fa-solid fa-check"></i>
-                    </span>
+                <div class="home-hero__note">
+                    <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
                     <span>
-                        Спокойная подача информации, возможность сравнить
-                        варианты и заранее подготовить вопросы.
+                        Информация, категории услуг и рекомендации
+                        собраны в одном месте, чтобы вам было проще
+                        разобраться в доступных вариантах.
                     </span>
                 </div>
             </div>
 
-            <div class="hero-art" aria-label="Декоративная иллюстрация с растением">
-                <div class="art-orbit" aria-hidden="true"></div>
+            <div class="home-hero__visual" aria-hidden="true">
+                <div class="home-hero__orbit"></div>
 
-                <div class="art-center">
-                    <div class="art-plant" aria-hidden="true">
-                        <span class="stem"></span>
-                        <span class="leaf one"></span>
-                        <span class="leaf two"></span>
-                        <span class="leaf three"></span>
-                        <span class="leaf four"></span>
+                <div class="home-hero__main-card">
+                    <div class="home-hero__illustration">
+                        <i class="fa-solid fa-hands-holding-circle"></i>
                     </div>
-                    <p class="art-caption">Всё по порядку</p>
+                    <strong>Всё важное — рядом</strong>
+                    <p>Услуги, инструкции и поддержка в одном месте</p>
                 </div>
 
-                <div class="floating-card top">
-                    <span class="float-icon" aria-hidden="true">
-                        <i class="fa-solid fa-leaf"></i>
-                    </span>
-                    <span>
-                        <strong>Понятные шаги</strong>
-                        <small>Последовательность действий</small>
-                    </span>
+                <div class="home-hero__float-card home-hero__float-card--top">
+                    <div class="home-hero__float-icon">
+                        <i class="fa-solid fa-list-check"></i>
+                    </div>
+                    <div>
+                        <strong>Понятный каталог</strong>
+                        <small>Основные категории</small>
+                    </div>
                 </div>
 
-                <div class="floating-card bottom">
-                    <span class="float-icon" aria-hidden="true">
-                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                    </span>
-                    <span>
-                        <strong>Основные услуги</strong>
-                        <small>В одном месте</small>
-                    </span>
+                <div class="home-hero__float-card home-hero__float-card--bottom">
+                    <div class="home-hero__float-icon">
+                        <i class="fa-regular fa-file-lines"></i>
+                    </div>
+                    <div>
+                        <strong>Полезные материалы</strong>
+                        <small>Ответы на важные вопросы</small>
+                    </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <section class="trust-strip" aria-label="Принципы платформы">
-        <div class="container trust-grid">
-            <div class="trust-item">
-                <span class="trust-check" aria-hidden="true">
-                    <i class="fa-solid fa-check"></i>
-                </span>
-                <span>Структурированная информация</span>
-            </div>
-            <div class="trust-item">
-                <span class="trust-check" aria-hidden="true">
-                    <i class="fa-solid fa-check"></i>
-                </span>
-                <span>Понятное описание направлений услуг</span>
-            </div>
-            <div class="trust-item">
-                <span class="trust-check" aria-hidden="true">
-                    <i class="fa-solid fa-check"></i>
-                </span>
-                <span>Возможность подготовиться заранее</span>
-            </div>
-        </div>
-    </section>
-
-    <section class="section" id="services">
-        <div class="container">
-            <div class="section-intro">
-                <p class="eyebrow">Направления услуг</p>
-                <h2>С чего можно начать</h2>
-                <p>
-                    Организация похорон включает несколько направлений.
-                    Разделите вопросы на отдельные задачи, чтобы было
-                    проще определить необходимый объём услуг и уточнить
-                    условия до принятия решения.
-                </p>
-            </div>
-
-            <div class="service-grid">
-                <article class="service-card">
-                    <span class="service-icon" aria-hidden="true">
-                        <i class="fa-solid fa-leaf"></i>
-                    </span>
-                    <h3>Организация похорон</h3>
-                    <p>
-                        Основные этапы, необходимые документы и вопросы,
-                        которые следует уточнить при подготовке к церемонии.
-                    </p>
-                    <a class="card-link" href="{{ url_for('category', slug='organization') }}">
-                        Подробнее об услугах <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                    </a>
-                </article>
-
-                <article class="service-card">
-                    <span class="service-icon" aria-hidden="true">
-                        <i class="fa-solid fa-ribbon"></i>
-                    </span>
-                    <h3>Ритуальные принадлежности</h3>
-                    <p>
-                        Информация о гробах, текстиле, венках и других
-                        принадлежностях с учётом выбранного формата церемонии.
-                    </p>
-                    <a class="card-link" href="{{ url_for('category', slug='coffins') }}">
-                        Посмотреть принадлежности <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                    </a>
-                </article>
-
-                <article class="service-card">
-                    <span class="service-icon" aria-hidden="true">
-                        <i class="fa-solid fa-truck"></i>
-                    </span>
-                    <h3>Ритуальный транспорт</h3>
-                    <p>
-                        На что обратить внимание при организации перевозки,
-                        согласовании маршрута и времени подачи транспорта.
-                    </p>
-                    <a class="card-link" href="{{ url_for('category', slug='transport') }}">
-                        Подробнее о транспорте <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                    </a>
-                </article>
-
-                <article class="service-card">
-                    <span class="service-icon" aria-hidden="true">
-                        <i class="fa-solid fa-landmark"></i>
-                    </span>
-                    <h3>Захоронение и кремация</h3>
-                    <p>
-                        Общая информация о вариантах прощания и вопросах,
-                        которые стоит обсудить с ответственными службами.
-                    </p>
-                    <a class="card-link" href="{{ url_for('guide_detail', slug='first-steps') }}">
-                        Читать рекомендации <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                    </a>
-                </article>
-
-                <article class="service-card">
-                    <span class="service-icon" aria-hidden="true">
-                        <i class="fa-solid fa-users"></i>
-                    </span>
-                    <h3>Организация поминальной встречи</h3>
-                    <p>
-                        Подготовка места проведения встречи, согласование
-                        количества гостей и формата обслуживания.
-                    </p>
-                    <a class="card-link" href="{{ url_for('category', slug='memorial') }}">
-                        Подробнее о поминальной встрече <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                    </a>
-                </article>
-
-                <article class="service-card">
-                    <span class="service-icon" aria-hidden="true">
-                        <i class="fa-solid fa-spa"></i>
-                    </span>
-                    <h3>Благоустройство места захоронения</h3>
-                    <p>
-                        Информация об уходе за местом захоронения,
-                        памятниках, оградах и сезонном благоустройстве.
-                    </p>
-                    <a class="card-link" href="{{ url_for('category', slug='memorial') }}">
-                        Уход и благоустройство <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                    </a>
-                </article>
-            </div>
-
-            <div class="notice">
-                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+    <!-- Преимущества -->
+    <section class="home-trust" aria-label="Преимущества сервиса">
+        <div class="home-container home-trust__grid">
+            <div class="home-trust__item">
+                <div class="home-trust__icon">
+                    <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                </div>
                 <div>
-                    <strong>Обратите внимание.</strong>
-                    Это обзор основных направлений. На данном этапе сайт
-                    не подтверждает наличие конкретных исполнителей,
-                    их лицензий, цен или доступности услуг. Условия
-                    необходимо уточнять у выбранной организации.
+                    <strong>Услуги по категориям</strong>
+                    <span>Удобная навигация</span>
+                </div>
+            </div>
+
+            <div class="home-trust__item">
+                <div class="home-trust__icon">
+                    <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+                </div>
+                <div>
+                    <strong>Понятные инструкции</strong>
+                    <span>Последовательные шаги</span>
+                </div>
+            </div>
+
+            <div class="home-trust__item">
+                <div class="home-trust__icon">
+                    <i class="fa-solid fa-scale-balanced" aria-hidden="true"></i>
+                </div>
+                <div>
+                    <strong>Осознанный выбор</strong>
+                    <span>Информация перед решением</span>
+                </div>
+            </div>
+
+            <div class="home-trust__item">
+                <div class="home-trust__icon">
+                    <i class="fa-regular fa-message" aria-hidden="true"></i>
+                </div>
+                <div>
+                    <strong>Возможность обратиться</strong>
+                    <span>Форма для консультации</span>
                 </div>
             </div>
         </div>
     </section>
 
-    <section class="section steps-section" id="steps">
-        <div class="container">
-            <div class="section-intro">
-                <p class="eyebrow">Порядок действий</p>
-                <h2>Как организовать процесс поэтапно</h2>
-                <p>
-                    Универсального сценария для каждой ситуации нет,
-                    однако разбивка процесса на шаги помогает не упустить
-                    важные вопросы и спокойнее принимать решения.
-                </p>
-            </div>
-
-            <div class="steps-grid">
-                <article class="step-card">
-                    <span class="step-number">01</span>
-                    <h3>Уточните первые действия</h3>
-                    <p>
-                        Свяжитесь с соответствующими службами и выясните,
-                        какие действия и документы необходимы именно
-                        в вашей ситуации.
+    <!-- Каталог услуг -->
+    <section class="home-section home-services" id="services">
+        <div class="home-container">
+            <div class="home-section-heading">
+                <div class="home-section-heading__text">
+                    <p class="home-eyebrow">Каталог</p>
+                    <h2 class="home-title">Найдите то, что нужно именно вам</h2>
+                    <p class="home-subtitle">
+                        Начните с подходящей категории, изучите доступные
+                        варианты и переходите к подробной информации.
                     </p>
-                </article>
+                </div>
 
-                <article class="step-card">
-                    <span class="step-number">02</span>
-                    <h3>Определите формат</h3>
-                    <p>
-                        Уточните предполагаемый формат прощания, место,
-                        сроки и пожелания семьи.
-                    </p>
-                </article>
-
-                <article class="step-card">
-                    <span class="step-number">03</span>
-                    <h3>Сравните предложения</h3>
-                    <p>
-                        Запросите состав услуг, итоговую стоимость,
-                        возможные дополнительные расходы и условия договора.
-                    </p>
-                </article>
-
-                <article class="step-card">
-                    <span class="step-number">04</span>
-                    <h3>Согласуйте детали</h3>
-                    <p>
-                        Зафиксируйте время, адреса, ответственных лиц
-                        и перечень работ до подтверждения заказа.
-                    </p>
-                </article>
-            </div>
-        </div>
-    </section>
-
-    <section class="section" id="guide">
-        <div class="container guide-grid">
-            <aside class="guide-aside">
-                <p class="eyebrow" style="color:#DCE9DF">Практический ориентир</p>
-                <h2>Какие вопросы стоит задать исполнителю</h2>
-                <p>
-                    Необязательно принимать все решения сразу.
-                    Начните с уточнения состава услуг, стоимости
-                    и последовательности действий.
-                </p>
-                <a class="button" href="#consultation">
-                    Подготовить вопросы <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                <a href="{{ url_for('catalog') }}" class="home-section-heading__link">
+                    Весь каталог
+                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                 </a>
-            </aside>
+            </div>
 
-            <div>
-                <ol class="guide-list">
-                    <li>
-                        <span class="number">1</span>
-                        <div>
-                            <h3>Что входит в стоимость?</h3>
-                            <p>
-                                Попросите перечислить все включённые услуги,
-                                материалы, перевозки и возможные доплаты.
-                            </p>
+            <div class="home-services__grid">
+                <article class="home-service-card">
+                    <div class="home-service-card__top">
+                        <div class="home-service-card__icon">
+                            <i class="fa-solid fa-people-group" aria-hidden="true"></i>
                         </div>
-                    </li>
-                    <li>
-                        <span class="number">2</span>
-                        <div>
-                            <h3>Какие документы потребуются?</h3>
-                            <p>
-                                Уточните актуальный перечень документов
-                                у соответствующей службы с учётом ситуации.
-                            </p>
+                        <span class="home-service-card__number">01</span>
+                    </div>
+                    <h3>Организация и сопровождение</h3>
+                    <p>
+                        Разберитесь в основных услугах, возможных форматах
+                        организации и необходимых этапах.
+                    </p>
+                    <a href="{{ url_for('category', slug='organization') }}"
+                       class="home-service-card__link">
+                        Подробнее
+                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </article>
+
+                <article class="home-service-card">
+                    <div class="home-service-card__top">
+                        <div class="home-service-card__icon">
+                            <i class="fa-solid fa-box-open" aria-hidden="true"></i>
                         </div>
-                    </li>
-                    <li>
-                        <span class="number">3</span>
-                        <div>
-                            <h3>Кто отвечает за организацию?</h3>
-                            <p>
-                                Выясните контакт ответственного сотрудника,
-                                порядок связи и действия при изменении планов.
-                            </p>
+                        <span class="home-service-card__number">02</span>
+                    </div>
+                    <h3>Товары и необходимые принадлежности</h3>
+                    <p>
+                        Ознакомьтесь с категориями товаров и узнайте,
+                        на что обращать внимание при выборе.
+                    </p>
+                    <a href="{{ url_for('category', slug='coffins') }}"
+                       class="home-service-card__link">
+                        Подробнее
+                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </article>
+
+                <article class="home-service-card">
+                    <div class="home-service-card__top">
+                        <div class="home-service-card__icon">
+                            <i class="fa-solid fa-car-side" aria-hidden="true"></i>
                         </div>
-                    </li>
-                    <li>
-                        <span class="number">4</span>
-                        <div>
-                            <h3>Можно ли получить условия письменно?</h3>
-                            <p>
-                                Попросите смету и договор до оплаты.
-                                Проверьте наименования услуг, сроки
-                                и правила возврата денежных средств.
-                            </p>
+                        <span class="home-service-card__number">03</span>
+                    </div>
+                    <h3>Транспортные услуги</h3>
+                    <p>
+                        Изучите варианты транспортировки, особенности
+                        организации и связанные с ней вопросы.
+                    </p>
+                    <a href="{{ url_for('category', slug='transport') }}"
+                       class="home-service-card__link">
+                        Подробнее
+                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </article>
+
+                <article class="home-service-card">
+                    <div class="home-service-card__top">
+                        <div class="home-service-card__icon">
+                            <i class="fa-solid fa-landmark" aria-hidden="true"></i>
                         </div>
-                    </li>
-                    <li>
-                        <span class="number">5</span>
-                        <div>
-                            <h3>Какие есть альтернативы?</h3>
-                            <p>
-                                Уточните, можно ли выбрать другой состав
-                                услуг и как изменится общая стоимость.
-                            </p>
+                        <span class="home-service-card__number">04</span>
+                    </div>
+                    <h3>Памятники и мемориальные изделия</h3>
+                    <p>
+                        Узнайте о доступных вариантах оформления,
+                        материалах и критериях выбора.
+                    </p>
+                    <a href="{{ url_for('category', slug='memorial') }}"
+                       class="home-service-card__link">
+                        Подробнее
+                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </article>
+
+                <article class="home-service-card">
+                    <div class="home-service-card__top">
+                        <div class="home-service-card__icon">
+                            <i class="fa-solid fa-dove" aria-hidden="true"></i>
                         </div>
-                    </li>
-                </ol>
+                        <span class="home-service-card__number">05</span>
+                    </div>
+                    <h3>Церемония и организация</h3>
+                    <p>
+                        Ознакомьтесь с вариантами проведения церемонии
+                        и вопросами, которые стоит обсудить заранее.
+                    </p>
+                    <a href="{{ url_for('category', slug='ceremony') }}"
+                       class="home-service-card__link">
+                        Подробнее
+                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </article>
+
+                <article class="home-service-card">
+                    <div class="home-service-card__top">
+                        <div class="home-service-card__icon">
+                            <i class="fa-solid fa-file-circle-check" aria-hidden="true"></i>
+                        </div>
+                        <span class="home-service-card__number">06</span>
+                    </div>
+                    <h3>Документы и оформление</h3>
+                    <p>
+                        Разберитесь, какие документы могут понадобиться
+                        и в какой последовательности действовать.
+                    </p>
+                    <a href="{{ url_for('category', slug='documents') }}"
+                       class="home-service-card__link">
+                        Подробнее
+                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </article>
             </div>
         </div>
     </section>
 
-    <section class="section principles" id="about">
-        <div class="container">
-            <div class="section-intro">
-                <p class="eyebrow">О платформе</p>
-                <h2>Сервис, в котором важны ясность и уважение</h2>
-                <p>
-                    «Рядом» задуман как цифровая платформа, которая
-                    помогает ориентироваться в ритуальных услугах,
-                    понимать различия между предложениями и готовиться
-                    к разговору с исполнителями.
-                </p>
+    <!-- Информационный блок -->
+    <section class="home-notice">
+        <div class="home-container">
+            <div class="home-notice__box">
+                <div class="home-notice__icon">
+                    <i class="fa-regular fa-lightbulb" aria-hidden="true"></i>
+                </div>
+
+                <div class="home-notice__text">
+                    <h3>Не знаете, с чего начать?</h3>
+                    <p>
+                        Начните с короткого руководства: оно поможет
+                        последовательно разобраться в основных вопросах
+                        и подготовить список необходимых действий.
+                    </p>
+                </div>
+
+                <a class="home-button home-button--primary"
+                   href="{{ url_for('guide_detail', slug='first-steps') }}">
+                    Читать руководство
+                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Этапы работы -->
+    <section class="home-section home-process">
+        <div class="home-container">
+            <div class="home-section-heading">
+                <div class="home-section-heading__text">
+                    <p class="home-eyebrow">Как это работает</p>
+                    <h2 class="home-title">Четыре шага к понятному решению</h2>
+                    <p class="home-subtitle">
+                        Необязательно разбираться во всём сразу.
+                        Двигайтесь последовательно и возвращайтесь
+                        к материалам, когда это необходимо.
+                    </p>
+                </div>
             </div>
 
-            <div class="principle-grid">
-                <article class="principle-card">
-                    <div class="symbol" aria-hidden="true">
-                        <i class="fa-solid fa-compass"></i>
+            <div class="home-process__grid">
+                <article class="home-process-step">
+                    <div class="home-process-step__number">01</div>
+                    <h3>Определите задачу</h3>
+                    <p>
+                        Сформулируйте, какая помощь нужна и какие
+                        вопросы необходимо решить в первую очередь.
+                    </p>
+                </article>
+
+                <article class="home-process-step">
+                    <div class="home-process-step__number">02</div>
+                    <h3>Изучите категории</h3>
+                    <p>
+                        Перейдите в каталог и ознакомьтесь с услугами,
+                        которые соответствуют вашей ситуации.
+                    </p>
+                </article>
+
+                <article class="home-process-step">
+                    <div class="home-process-step__number">03</div>
+                    <h3>Сравните варианты</h3>
+                    <p>
+                        Уточните условия, состав услуг, стоимость
+                        и другие важные для вас параметры.
+                    </p>
+                </article>
+
+                <article class="home-process-step">
+                    <div class="home-process-step__number">04</div>
+                    <h3>Выберите следующий шаг</h3>
+                    <p>
+                        Используйте инструкции или обратитесь
+                        за консультацией по интересующим вопросам.
+                    </p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Полезные руководства -->
+    <section class="home-section home-guides" id="guides">
+        <div class="home-container">
+            <div class="home-section-heading">
+                <div class="home-section-heading__text">
+                    <p class="home-eyebrow">Полезные материалы</p>
+                    <h2 class="home-title">Ответы на вопросы — простым языком</h2>
+                    <p class="home-subtitle">
+                        Подготовили тематические материалы, которые
+                        помогают ориентироваться в услугах, документах
+                        и планировании расходов.
+                    </p>
+                </div>
+
+                <a href="{{ url_for('guides') }}" class="home-section-heading__link">
+                    Все руководства
+                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </a>
+            </div>
+
+            <div class="home-guides__layout">
+                <div class="home-guide-list">
+                    <a href="{{ url_for('guide_detail', slug='first-steps') }}"
+                       class="home-guide-item">
+                        <div class="home-guide-item__icon">
+                            <i class="fa-solid fa-list-ol" aria-hidden="true"></i>
+                        </div>
+                        <div class="home-guide-item__content">
+                            <h3>Первые шаги: с чего начать</h3>
+                            <p>
+                                Последовательность действий и вопросы,
+                                которые стоит продумать в первую очередь.
+                            </p>
+                        </div>
+                        <i class="fa-solid fa-arrow-right home-guide-item__arrow"
+                           aria-hidden="true"></i>
+                    </a>
+
+                    <a href="{{ url_for('guide_detail', slug='service-costs') }}"
+                       class="home-guide-item">
+                        <div class="home-guide-item__icon">
+                            <i class="fa-solid fa-wallet" aria-hidden="true"></i>
+                        </div>
+                        <div class="home-guide-item__content">
+                            <h3>Из чего складывается стоимость услуг</h3>
+                            <p>
+                                На какие составляющие обращать внимание
+                                при сравнении предложений.
+                            </p>
+                        </div>
+                        <i class="fa-solid fa-arrow-right home-guide-item__arrow"
+                           aria-hidden="true"></i>
+                    </a>
+
+                    <a href="{{ url_for('guide_detail', slug='documents-guide') }}"
+                       class="home-guide-item">
+                        <div class="home-guide-item__icon">
+                            <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
+                        </div>
+                        <div class="home-guide-item__content">
+                            <h3>Документы: что нужно знать</h3>
+                            <p>
+                                Общая информация о документах и способах
+                                уточнить требования в конкретной ситуации.
+                            </p>
+                        </div>
+                        <i class="fa-solid fa-arrow-right home-guide-item__arrow"
+                           aria-hidden="true"></i>
+                    </a>
+                </div>
+
+                <aside class="home-guides-aside">
+                    <div class="home-guides-aside__icon">
+                        <i class="fa-regular fa-compass" aria-hidden="true"></i>
+                    </div>
+
+                    <h3>Лучше понимать, чем выбирать вслепую</h3>
+
+                    <p>
+                        Изучите инструкции перед тем, как принимать
+                        решение. Материалы помогут подготовить вопросы
+                        и понять, какую информацию стоит запросить
+                        у организации.
+                    </p>
+
+                    <a href="{{ url_for('guides') }}"
+                       class="home-button home-button--light">
+                        Перейти к руководствам
+                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </aside>
+            </div>
+        </div>
+    </section>
+
+    <!-- Принципы платформы -->
+    <section class="home-section home-principles" id="about">
+        <div class="home-container">
+            <div class="home-section-heading">
+                <div class="home-section-heading__text">
+                    <p class="home-eyebrow">О платформе</p>
+                    <h2 class="home-title">Сервис, который помогает разобраться</h2>
+                    <p class="home-subtitle">
+                        «Рядом» задуман как удобная отправная точка:
+                        структурированная информация, понятная навигация
+                        и инструменты для подготовки к выбору услуг.
+                    </p>
+                </div>
+            </div>
+
+            <div class="home-principles__grid">
+                <article class="home-principle">
+                    <div class="home-principle__icon">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
                     </div>
                     <h3>Понятная информация</h3>
                     <p>
-                        Объясняем назначение услуг и помогаем составить
-                        список вопросов перед обращением к исполнителю.
+                        Категории и тематические материалы помогают
+                        последовательно изучить вопрос и сформировать
+                        представление о доступных вариантах.
                     </p>
                 </article>
 
-                <article class="principle-card">
-                    <div class="symbol" aria-hidden="true">
-                        <i class="fa-solid fa-list-check"></i>
+                <article class="home-principle">
+                    <div class="home-principle__icon">
+                        <i class="fa-solid fa-scale-balanced" aria-hidden="true"></i>
                     </div>
-                    <h3>Осознанный выбор</h3>
+                    <h3>Взвешенный выбор</h3>
                     <p>
-                        Подсказываем, какие условия, состав работ
-                        и дополнительные расходы стоит проверить.
+                        Перед обращением можно подготовить вопросы,
+                        уточнить состав услуги и сопоставить условия
+                        разных предложений.
                     </p>
                 </article>
 
-                <article class="principle-card">
-                    <div class="symbol" aria-hidden="true">
-                        <i class="fa-solid fa-heart"></i>
+                <article class="home-principle">
+                    <div class="home-principle__icon">
+                        <i class="fa-solid fa-heart" aria-hidden="true"></i>
                     </div>
-                    <h3>Бережный подход</h3>
+                    <h3>Внимание к человеку</h3>
                     <p>
-                        Без давления и навязчивых обещаний.
-                        Решения остаются за человеком и его семьёй.
+                        Мы стремимся сделать путь к нужной информации
+                        спокойнее и понятнее, не перегружая пользователя
+                        лишними действиями.
                     </p>
                 </article>
             </div>
         </div>
     </section>
 
-    <section class="topic-section" aria-labelledby="topics-title">
-        <div class="container">
-            <div class="topic-panel">
-                <div class="section-intro">
-                    <p class="eyebrow">Полезная информация</p>
-                    <h2 id="topics-title">Ритуальные услуги в Москве: что важно учесть</h2>
-                    <p>
-                        Платформа «Рядом» — информационный путеводитель по вопросам,
-                        связанным с организацией похорон в Москве. Здесь можно узнать,
-                        с чего начать, какие документы уточнить, как сравнить предложения
-                        и какие условия заранее согласовать с выбранной организацией.
-                    </p>
-                </div>
-
-                <div class="topic-grid">
-                    <article class="topic-item">
-                        <h3>Организация похорон и первые действия</h3>
-                        <p>
-                            Порядок действий после смерти человека, подготовка к церемонии
-                            прощания, оформление необходимых документов, выбор формата
-                            похорон и список вопросов для профильных служб.
-                        </p>
-                    </article>
-
-                    <article class="topic-item">
-                        <h3>Стоимость ритуальных услуг</h3>
-                        <p>
-                            Из чего складывается стоимость организации похорон, как
-                            сравнивать сметы, проверять состав услуг, уточнять доплаты,
-                            сроки, условия договора и порядок расчёта.
-                        </p>
-                    </article>
-
-                    <article class="topic-item">
-                        <h3>Ритуальные принадлежности и транспорт</h3>
-                        <p>
-                            Информация о гробах, венках и текстиле, перевозке умершего,
-                            ритуальном транспорте, маршруте, времени подачи и согласовании
-                            логистики с ответственными исполнителями.
-                        </p>
-                    </article>
-
-                    <article class="topic-item">
-                        <h3>Захоронение, кремация и поминки</h3>
-                        <p>
-                            Общие вопросы выбора между захоронением и кремацией,
-                            организации поминальной встречи, благоустройства места
-                            захоронения и ухода за ним.
-                        </p>
-                    </article>
-                </div>
-
-                <div class="topic-links" aria-label="Популярные темы сайта">
-                    <a href="{{ url_for('catalog') }}">Каталог ритуальных услуг</a>
-                    <a href="{{ url_for('category', slug='organization') }}">Организация похорон в Москве</a>
-                    <a href="{{ url_for('category', slug='transport') }}">Ритуальный транспорт</a>
-                    <a href="{{ url_for('category', slug='coffins') }}">Ритуальные принадлежности</a>
-                    <a href="{{ url_for('category', slug='ceremony') }}">Захоронение и кремация</a>
-                    <a href="{{ url_for('category', slug='documents') }}">Документы для похорон</a>
-                    <a href="{{ url_for('category', slug='memorial') }}">Поминки и благоустройство</a>
-                    <a href="{{ url_for('guide_detail', slug='first-steps') }}">Первые шаги</a>
-                    <a href="{{ url_for('guide_detail', slug='service-costs') }}">Стоимость услуг</a>
-                    <a href="{{ url_for('guide_detail', slug='documents-guide') }}">Документы и порядок действий</a>
-                    <a href="{{ url_for('checklist') }}">Чек-лист организации</a>
-                </div>
-            </div>
+    <!-- Дополнительный тематический блок -->
+    <section class="home-topic-panel" aria-hidden="true">
+        <div class="home-container">
+            <h2>Услуги и полезная информация в {{ site_city }}</h2>
+            <p>
+                На сайте «Рядом» собраны тематические категории,
+                справочные материалы и инструкции, которые помогают
+                пользователям ориентироваться в доступных услугах.
+            </p>
+            <h3>Выбор организации и уточнение условий</h3>
+            <p>
+                Перед обращением рекомендуется уточнить перечень услуг,
+                сроки, итоговую стоимость и условия сотрудничества.
+            </p>
+            <h3>Планирование расходов</h3>
+            <p>
+                Сравнивайте предложения с учётом состава услуг
+                и запрашивайте подробную информацию о включённых расходах.
+            </p>
+            <h3>Документы и порядок действий</h3>
+            <p>
+                Требования к документам зависят от ситуации.
+                Актуальные сведения следует проверять в уполномоченных
+                организациях и официальных источниках.
+            </p>
         </div>
     </section>
 
-    <section class="section" id="faq">
-        <div class="container">
-            <div class="section-intro" style="margin-inline:auto;text-align:center">
-                <p class="eyebrow">Вопросы и ответы</p>
-                <h2>Что важно знать об организации похорон</h2>
+    <!-- Часто задаваемые вопросы -->
+    <section class="home-section home-faq" id="faq">
+        <div class="home-container home-faq__layout">
+            <div class="home-faq__intro">
+                <p class="home-eyebrow">FAQ</p>
+                <h2 class="home-title">Часто задаваемые вопросы</h2>
                 <p>
-                    Общие ориентиры для подготовки к обращению
-                    в профильные организации.
+                    Короткие ответы на вопросы о каталоге,
+                    выборе услуг и использовании платформы.
                 </p>
+
+                <a href="{{ url_for('contacts') }}" class="home-section-heading__link">
+                    Задать свой вопрос
+                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </a>
             </div>
 
-            <div class="faq-list">
+            <div class="home-faq__list">
                 <details>
-                    <summary>С чего начать организацию похорон?</summary>
-                    <p>
-                        Первые действия зависят от обстоятельств. Уточните
-                        порядок оформления необходимых документов у
-                        соответствующих медицинских и государственных служб.
-                        Не принимайте решения о платных услугах под давлением
-                        и проверяйте полномочия представителей организаций.
-                    </p>
+                    <summary>Что такое «Рядом»?</summary>
+                    <div class="home-faq__answer">
+                        <p>
+                            «Рядом» — информационная платформа с каталогом
+                            тематических услуг и полезными руководствами.
+                            Она помогает разобраться в вопросе и подготовиться
+                            к выбору подходящего варианта.
+                        </p>
+                    </div>
                 </details>
 
                 <details>
-                    <summary>Как сравнивать ритуальные услуги?</summary>
-                    <p>
-                        Сравнивайте не только итоговую сумму, но и полный
-                        состав услуг, стоимость каждого пункта, условия
-                        договора, сроки, порядок оплаты и возможные доплаты.
-                        Просите предоставить расчёт в письменном виде.
-                    </p>
+                    <summary>Как найти подходящую услугу?</summary>
+                    <div class="home-faq__answer">
+                        <p>
+                            Перейдите в каталог, выберите интересующую
+                            категорию и изучите доступную информацию.
+                            Если её недостаточно, уточните условия
+                            непосредственно у соответствующей организации.
+                        </p>
+                    </div>
                 </details>
 
                 <details>
-                    <summary>От чего зависит стоимость организации похорон?</summary>
-                    <p>
-                        Стоимость зависит от выбранного формата церемонии,
-                        состава принадлежностей, транспорта, места проведения
-                        и других необходимых услуг. Запрашивайте актуальную
-                        смету у конкретного исполнителя: цены и состав
-                        предложений могут различаться.
-                    </p>
+                    <summary>Можно ли заранее узнать стоимость?</summary>
+                    <div class="home-faq__answer">
+                        <p>
+                            Стоимость зависит от состава услуги,
+                            индивидуальных условий и выбранных опций.
+                            До оформления заказа запросите подробный расчёт
+                            и уточните, какие расходы входят в предложение.
+                        </p>
+                    </div>
                 </details>
 
                 <details>
-                    <summary>Какие документы обычно нужно уточнить?</summary>
-                    <p>
-                        Перечень зависит от конкретной ситуации и выбранного
-                        порядка организации. Уточняйте актуальные требования
-                        у уполномоченных служб и не передавайте оригиналы
-                        документов неизвестным посредникам без проверки.
-                    </p>
+                    <summary>Где найти информацию о документах?</summary>
+                    <div class="home-faq__answer">
+                        <p>
+                            Начните с раздела руководств и материала
+                            о документах. Конкретный перечень зависит
+                            от обстоятельств, поэтому актуальные требования
+                            необходимо дополнительно проверить в официальных
+                            источниках.
+                        </p>
+                    </div>
                 </details>
 
                 <details>
-                    <summary>Можно ли получить помощь дистанционно?</summary>
-                    <p>
-                        Некоторые организации консультируют по телефону
-                        или онлайн. Перед обращением проверьте контакты
-                        исполнителя, условия оказания услуг и возможность
-                        получить письменное подтверждение договорённостей.
-                    </p>
+                    <summary>Как обратиться за консультацией?</summary>
+                    <div class="home-faq__answer">
+                        <p>
+                            Используйте форму на этой странице или перейдите
+                            в раздел контактов. Опишите интересующий вопрос
+                            и оставьте контактные данные, если форма
+                            поддерживает их обработку на сервере.
+                        </p>
+                    </div>
                 </details>
 
                 <details>
-                    <summary>Подтверждены ли исполнители на сайте «Рядом»?</summary>
-                    <p>
-                        На текущем этапе главная страница носит
-                        информационный характер и не содержит подтверждённого
-                        каталога исполнителей. Перед выбором организации
-                        самостоятельно проверьте её реквизиты, условия
-                        договора и отзывы из независимых источников.
-                    </p>
+                    <summary>Обязательно ли пользоваться консультацией?</summary>
+                    <div class="home-faq__answer">
+                        <p>
+                            Нет. Вы можете самостоятельно изучать каталог
+                            и руководства. Обращение за консультацией
+                            предназначено для случаев, когда требуется
+                            дополнительное разъяснение.
+                        </p>
+                    </div>
                 </details>
             </div>
         </div>
     </section>
 
-    <section class="section contact-section" id="consultation">
-        <div class="container">
-            <div class="contact-panel">
-                <div class="contact-copy">
-                    <p class="eyebrow">Обратная связь</p>
-                    <h2>Остались вопросы?</h2>
+    <!-- Консультация -->
+    <section class="home-contact" id="contacts">
+        <div class="home-container">
+            <div class="home-contact__panel">
+                <div class="home-contact__content">
+                    <p class="home-eyebrow">Мы на связи</p>
+
+                    <h2 class="home-title">
+                        Остались вопросы? Давайте разберёмся
+                    </h2>
+
                     <p>
-                        Оставьте контактные данные, если хотите проверить
-                        работу формы или обсудить нужное направление услуг.
+                        Опишите, что именно вас интересует. Подготовьте
+                        вопросы заранее, чтобы проще ориентироваться
+                        в доступных вариантах и условиях.
                     </p>
-                    <p>
-                        Сейчас форма работает в демонстрационном режиме:
-                        она не отправляет обращения и не сохраняет
-                        персональные данные. Реальный канал связи будет
-                        подключён отдельно.
-                    </p>
+
+                    <ul class="home-contact__benefits">
+                        <li>
+                            <i class="fa-solid fa-check" aria-hidden="true"></i>
+                            <span>Помощь с ориентацией в категориях услуг</span>
+                        </li>
+                        <li>
+                            <i class="fa-solid fa-check" aria-hidden="true"></i>
+                            <span>Подсказки о том, какие условия стоит уточнить</span>
+                        </li>
+                        <li>
+                            <i class="fa-solid fa-check" aria-hidden="true"></i>
+                            <span>Возможность сформулировать свой вопрос</span>
+                        </li>
+                    </ul>
                 </div>
 
-                <form class="contact-form"
-                      action="{{ url_for('consultation') }}"
-                      method="post">
+                <div class="home-contact__form">
+                    <h3>Форма обращения</h3>
+                    <p>Заполните поля, чтобы отправить обращение.</p>
 
                     {% with messages = get_flashed_messages(with_categories=true) %}
                         {% if messages %}
                             {% for category, message in messages %}
-                                <div class="form-notice {{ category }}" role="status">
+                                <div class="home-flash {% if category in ['success', 'ok'] %}home-flash--success{% else %}home-flash--error{% endif %}"
+                                     role="status">
                                     {{ message }}
                                 </div>
                             {% endfor %}
                         {% endif %}
                     {% endwith %}
 
-                    <div class="form-field">
-                        <label for="name">Как к вам обращаться</label>
-                        <input id="name"
-                               name="name"
-                               type="text"
-                               autocomplete="name"
-                               maxlength="100"
-                               placeholder="Ваше имя"
-                               required>
-                    </div>
+                    <form action="{{ url_for('consultation') }}" method="POST">
+                        <div class="home-form-field">
+                            <label for="home-contact-name">Ваше имя</label>
+                            <input
+                                id="home-contact-name"
+                                name="name"
+                                type="text"
+                                placeholder="Как к вам обращаться"
+                                autocomplete="name"
+                                maxlength="120"
+                                required
+                            >
+                        </div>
 
-                    <div class="form-field">
-                        <label for="phone">Телефон для связи</label>
-                        <input id="phone"
-                               name="phone"
-                               type="tel"
-                               autocomplete="tel"
-                               maxlength="30"
-                               placeholder="+7 ___ ___-__-__"
-                               required>
-                    </div>
+                        <div class="home-form-field">
+                            <label for="home-contact-phone">Телефон или электронная почта</label>
+                            <input
+                                id="home-contact-phone"
+                                name="contact"
+                                type="text"
+                                placeholder="Как с вами связаться"
+                                autocomplete="email"
+                                maxlength="200"
+                                required
+                            >
+                        </div>
 
-                    <div class="form-field">
-                        <label for="topic">Что вас интересует?</label>
-                        <select id="topic" name="topic">
-                            <option value="">Выберите направление</option>
-                            <option value="Организация похорон">Организация похорон</option>
-                            <option value="Принадлежности">Ритуальные принадлежности</option>
-                            <option value="Транспорт">Ритуальный транспорт</option>
-                            <option value="Захоронение и кремация">Захоронение и кремация</option>
-                            <option value="Поминальная встреча">Поминальная встреча</option>
-                            <option value="Другое">Другой вопрос</option>
-                        </select>
-                    </div>
+                        <div class="home-form-field">
+                            <label for="home-contact-topic">Тема обращения</label>
+                            <select id="home-contact-topic" name="topic" required>
+                                <option value="" selected disabled>Выберите тему</option>
+                                <option value="organization">Организация и сопровождение</option>
+                                <option value="cost">Стоимость услуг</option>
+                                <option value="documents">Документы и оформление</option>
+                                <option value="transport">Транспортные услуги</option>
+                                <option value="other">Другой вопрос</option>
+                            </select>
+                        </div>
 
-                    <label class="consent">
-                        <input type="checkbox" name="consent" value="yes" required>
-                        <span>
-                            Я согласен(на) на обработку указанных данных
-                            для демонстрационной проверки формы и понимаю,
-                            что данные не сохраняются и не отправляются.
-                        </span>
-                    </label>
+                        <div class="home-form-field">
+                            <label for="home-contact-message">Ваш вопрос</label>
+                            <textarea
+                                id="home-contact-message"
+                                name="message"
+                                placeholder="Кратко опишите, что вас интересует"
+                                maxlength="3000"
+                                required
+                            ></textarea>
+                        </div>
 
-                    <button class="button" type="submit">
-                        Проверить форму <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                    </button>
+                        <button class="home-button home-button--primary" type="submit">
+                            Отправить обращение
+                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </button>
 
-                    <p class="form-footnote">
-                        Не вводите в демонстрационную форму документы,
-                        сведения о здоровье или другую конфиденциальную
-                        информацию. Реальная отправка обращений пока
-                        не настроена.
-                    </p>
-                </form>
+                        <p class="home-form-privacy">
+                            Отправляя форму, вы предоставляете указанные
+                            данные для обработки обращения. Перед публикацией
+                            сайта добавьте ссылку на действующую
+                            <a href="{{ url_for('contacts') }}">информацию о контактах и обработке данных</a>.
+                        </p>
+                    </form>
+                </div>
             </div>
         </div>
     </section>
+</div>
+{% endblock %}
 
-</main>
 
-<footer class="footer">
-    <div class="container">
-        <div class="footer-main">
-            <div>
-                <a class="brand" href="/" aria-label="Рядом — главная">
-                    <img
-                        class="brand-logo"
-                        src="/img/logo.png"
-                        width="112"
-                        height="112"
-                        alt="Логотип платформы Рядом"
-                    >
-                </a>
-
-                <p class="footer-copy">
-                    Информационная платформа о ритуальных услугах
-                    и организации похорон в {{ site_city }}.
-                    Помогаем разобраться в основных вопросах
-                    и подготовиться к выбору услуг.
-                </p>
-            </div>
-
-            <nav class="footer-links" aria-label="Навигация в подвале">
-                <a href="{{ url_for('catalog') }}">Каталог услуг</a>
-                <a href="{{ url_for('guides') }}">Полезные статьи</a>
-                <a href="{{ url_for('checklist') }}">Чек-лист</a>
-                <a href="{{ url_for('about') }}">О платформе</a>
-                <a href="{{ url_for('contacts') }}">Контакты</a>
-            </nav>
-        </div>
-
-        <div class="footer-bottom">
-            <p>© {{ site_name }}. Информационный сервис.</p>
-            <p>Сведения на сайте не заменяют консультацию профильных служб.</p>
-        </div>
-    </div>
-</footer>
-
+{% block scripts %}
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-    const menuButton = document.querySelector(".menu-toggle");
-    const menu = document.querySelector("#primary-menu");
+    document.querySelectorAll('.home-page a[href^="#"]').forEach(function (link) {
+        link.addEventListener("click", function (event) {
+            const targetId = this.getAttribute("href");
 
-    if (!menuButton || !menu) {
-        return;
-    }
+            if (!targetId || targetId === "#") {
+                return;
+            }
 
-    function closeMenu() {
-        menu.classList.remove("is-open");
-        menuButton.setAttribute("aria-expanded", "false");
-        menuButton.setAttribute("aria-label", "Открыть меню");
-    }
+            const target = document.querySelector(targetId);
 
-    menuButton.addEventListener("click", function () {
-        const isOpen = menuButton.getAttribute("aria-expanded") === "true";
-        const shouldOpen = !isOpen;
-
-        menuButton.setAttribute("aria-expanded", String(shouldOpen));
-        menuButton.setAttribute(
-            "aria-label",
-            shouldOpen ? "Закрыть меню" : "Открыть меню"
-        );
-
-        menu.classList.toggle("is-open", shouldOpen);
-    });
-
-    menu.querySelectorAll("a").forEach(function (link) {
-        link.addEventListener("click", closeMenu);
-    });
-
-    document.addEventListener("keydown", function (event) {
-        if (event.key === "Escape") {
-            closeMenu();
-        }
-    });
-
-    document.addEventListener("click", function (event) {
-        if (
-            menu.classList.contains("is-open") &&
-            !menu.contains(event.target) &&
-            !menuButton.contains(event.target)
-        ) {
-            closeMenu();
-        }
-    });
-
-    window.addEventListener("resize", function () {
-        if (window.innerWidth > 950) {
-            closeMenu();
-        }
+            if (target) {
+                event.preventDefault();
+                target.scrollIntoView({
+                    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                        ? "auto"
+                        : "smooth",
+                    block: "start"
+                });
+            }
+        });
     });
 });
 </script>
-
-</body>
-</html>
+{% endblock %}
