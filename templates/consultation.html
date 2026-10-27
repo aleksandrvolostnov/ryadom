@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Обратная связь — Рядом{% endblock %}
+{% block meta_description %}Демонстрационная форма обратной связи проекта «Рядом». Реальная отправка обращений пока не подключена.{% endblock %}
+
+{% block content %}
+<section class="container page-hero">
+    <div class="eyebrow">Обратная связь</div>
+    <h1>Давайте разберёмся вместе</h1>
+    <p class="lead">
+        Заполните форму, чтобы проверить её работу.
+        Сейчас данные не сохраняются и не передаются третьим лицам.
+    </p>
+</section>
+
+<section class="container section">
+    <div class="content">
+        <section class="content-section">
+            <h2>Форма обратной связи</h2>
+
+            <form class="form" action="{{ url_for('consultation') }}" method="post">
+                <label for="name">
+                    Как к вам обращаться
+                    <input
+                        id="name"
+                        name="name"
+                        type="text"
+                        maxlength="100"
+                        autocomplete="name"
+                        required
+                    >
+                </label>
+
+                <label for="phone">
+                    Телефон
+                    <input
+                        id="phone"
+                        name="phone"
+                        type="tel"
+                        maxlength="30"
+                        autocomplete="tel"
+                        placeholder="+7 (___) ___-__-__"
+                        required
+                    >
+                </label>
+
+                <label for="message">
+                    Комментарий (необязательно)
+                    <textarea
+                        id="message"
+                        name="message"
+                        maxlength="1000"
+                        placeholder="Не указывайте чувствительные сведения"
+                    ></textarea>
+                </label>
+
+                <label class="checkbox-label" for="consent">
+                    <input
+                        id="consent"
+                        name="consent"
+                        type="checkbox"
+                        value="yes"
+                        required
+                    >
+                    <span>
+                        Я понимаю, что форма работает в демонстрационном режиме,
+                        и согласен(на) на проверку введённых данных.
+                    </span>
+                </label>
+
+                <button class="button" type="submit">
+                    Проверить форму
+                </button>
+
+                <p class="small">
+                    Отправка не создаёт реальную заявку. После проверки
+                    введённые данные не сохраняются.
+                </p>
+            </form>
+        </section>
+    </div>
+</section>
+{% endblock %}

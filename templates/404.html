@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Страница не найдена — Рядом{% endblock %}
+{% block meta_description %}Запрашиваемая страница не найдена. Перейдите на главную или откройте каталог услуг.{% endblock %}
+{% block robots %}noindex, follow{% endblock %}
+
+{% block content %}
+<section class="container page-hero">
+    <div class="eyebrow">Ошибка 404</div>
+    <h1>Кажется, эта страница потерялась</h1>
+    <p class="lead">
+        Возможно, адрес изменился или ссылка указана неверно.
+        Давайте найдём другой путь.
+    </p>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px;">
+        <a class="button" href="{{ url_for('index') }}">На главную</a>
+        <a class="button button-secondary" href="{{ url_for('catalog') }}">В каталог</a>
+    </div>
+</section>
+{% endblock %}

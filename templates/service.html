@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Услуга — Рядом{% endblock %}
+{% block meta_description %}Информация о составе услуги, стоимости, сроках и вопросах, которые стоит уточнить перед заказом.{% endblock %}
+
+{% block content %}
+<section class="container page-hero">
+    <div class="breadcrumbs">
+        <a href="{{ url_for('index') }}">Главная</a> /
+        <a href="{{ url_for('catalog') }}">Каталог</a> /
+        <span>Услуга</span>
+    </div>
+
+    <div class="eyebrow">Описание услуги</div>
+    <h1>{{ service_title }}</h1>
+    <p class="lead">{{ service_description }}</p>
+</section>
+
+<section class="container section">
+    <div class="content">
+        <section class="content-section">
+            <h2>Что входит в услугу</h2>
+            <p>
+                Состав зависит от конкретного предложения исполнителя.
+                До оформления заказа запросите полный перечень работ,
+                товаров и дополнительных услуг.
+            </p>
+        </section>
+
+        <section class="content-section">
+            <h2>Стоимость и условия</h2>
+            <p>{{ service_price }}</p>
+            <ul>
+                <li>Уточните итоговую стоимость до оплаты.</li>
+                <li>Проверьте сроки и порядок выполнения.</li>
+                <li>Попросите зафиксировать договорённости письменно.</li>
+            </ul>
+        </section>
+
+        <section class="content-section">
+            <h2>Другие направления</h2>
+            <a class="button" href="{{ url_for('catalog') }}">Открыть каталог</a>
+        </section>
+    </div>
+</section>
+{% endblock %}

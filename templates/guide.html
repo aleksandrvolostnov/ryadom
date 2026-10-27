@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Полезный материал — Рядом{% endblock %}
+{% block meta_description %}Практические рекомендации по организационным вопросам, документам и выбору ритуальных услуг.{% endblock %}
+
+{% block content %}
+<section class="container page-hero">
+    <div class="breadcrumbs">
+        <a href="{{ url_for('index') }}">Главная</a> /
+        <a href="{{ url_for('guides') }}">Полезные материалы</a> /
+        <span>Статья</span>
+    </div>
+
+    <div class="eyebrow">Справочник</div>
+    <h1>{{ article_title }}</h1>
+    <p class="lead">{{ article_description }}</p>
+</section>
+
+<section class="container section">
+    <article class="content">
+        {% for section in article_sections %}
+            <section class="content-section">
+                <h2>{{ section.heading }}</h2>
+                <p>{{ section.text }}</p>
+            </section>
+        {% endfor %}
+
+        <section class="content-section">
+            <h2>Продолжить изучение</h2>
+            <p>Откройте другие материалы или перейдите к тематическому каталогу.</p>
+            <a class="button" href="{{ url_for('guides') }}">Все материалы</a>
+            <a class="button button-secondary" href="{{ url_for('catalog') }}">Каталог услуг</a>
+        </section>
+    </article>
+</section>
+{% endblock %}

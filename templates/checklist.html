@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Чек-лист организации похорон — Рядом{% endblock %}
+{% block meta_description %}Практический чек-лист: организационные шаги, документы, вопросы к исполнителям и проверка стоимости услуг.{% endblock %}
+
+{% block content %}
+<section class="container page-hero">
+    <div class="eyebrow">Пошаговая памятка</div>
+    <h1>Чек-лист организационных вопросов</h1>
+    <p class="lead">
+        Список, который поможет последовательно проверять выполненные
+        шаги. Отметки работают в браузере, но пока не сохраняются.
+    </p>
+</section>
+
+<section class="container section">
+    <div class="content">
+        <section class="content-section">
+            <h2>1. Первичные действия</h2>
+            <label><input type="checkbox"> Уточнить необходимые официальные действия.</label><br>
+            <label><input type="checkbox"> Проверить актуальный перечень документов.</label><br>
+            <label><input type="checkbox"> Записать необходимые контакты и сроки.</label>
+        </section>
+
+        <section class="content-section">
+            <h2>2. Выбор услуг</h2>
+            <label><input type="checkbox"> Получить полный перечень услуг.</label><br>
+            <label><input type="checkbox"> Уточнить итоговую стоимость.</label><br>
+            <label><input type="checkbox"> Проверить возможные дополнительные расходы.</label><br>
+            <label><input type="checkbox"> Согласовать сроки и условия оплаты.</label>
+        </section>
+
+        <section class="content-section">
+            <h2>3. Подтверждение договорённостей</h2>
+            <label><input type="checkbox"> Проверить сведения об исполнителе.</label><br>
+            <label><input type="checkbox"> Сохранить расчёт и договорённости.</label><br>
+            <label><input type="checkbox"> Уточнить, кто отвечает за следующий шаг.</label>
+        </section>
+
+        <p class="small">
+            Чек-лист носит информационный характер и не заменяет
+            официальные инструкции для конкретной ситуации.
+        </p>
+    </div>
+</section>
+{% endblock %}

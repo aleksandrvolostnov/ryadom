@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Каталог ритуальных услуг в Москве — Рядом{% endblock %}
+{% block meta_description %}Каталог направлений ритуальных услуг: организация похорон, транспорт, принадлежности, документы, церемония прощания и поминки.{% endblock %}
+
+{% block content %}
+<section class="container page-hero">
+    <div class="eyebrow">Каталог · Москва</div>
+    <h1>Услуги и организационные вопросы</h1>
+    <p class="lead">
+        Разбирайтесь в доступных вариантах постепенно.
+        Здесь собраны основные направления услуг и полезная информация
+        для сравнения предложений.
+    </p>
+
+    <form class="search-form" action="{{ url_for('search') }}" method="get" role="search">
+        <input type="search" name="q" placeholder="Например, транспорт или документы"
+               aria-label="Поиск по каталогу" required>
+        <button class="button" type="submit">Найти</button>
+    </form>
+</section>
+
+<section class="container section">
+    <div class="section-heading">
+        <h2>Выберите направление</h2>
+        <p>Уточняйте состав услуг, сроки и итоговую стоимость до оформления заказа.</p>
+    </div>
+
+    <div class="grid">
+        <article class="card">
+            <div class="card-icon">✳</div>
+            <h3>Организация похорон</h3>
+            <p>Последовательность действий, координация и организационные вопросы.</p>
+            <a class="card-link" href="{{ url_for('category', slug='organization') }}">Подробнее →</a>
+        </article>
+
+        <article class="card">
+            <div class="card-icon">↗</div>
+            <h3>Ритуальный транспорт</h3>
+            <p>Маршрут, время подачи и условия перевозки.</p>
+            <a class="card-link" href="{{ url_for('category', slug='transport') }}">Подробнее →</a>
+        </article>
+
+        <article class="card">
+            <div class="card-icon">◇</div>
+            <h3>Гробы и принадлежности</h3>
+            <p>Материалы, комплектация и возможные дополнительные расходы.</p>
+            <a class="card-link" href="{{ url_for('category', slug='coffins') }}">Подробнее →</a>
+        </article>
+
+        <article class="card">
+            <div class="card-icon">○</div>
+            <h3>Церемония прощания</h3>
+            <p>Подготовка церемонии и согласование её основных деталей.</p>
+            <a class="card-link" href="{{ url_for('category', slug='ceremony') }}">Подробнее →</a>
+        </article>
+
+        <article class="card">
+            <div class="card-icon">▤</div>
+            <h3>Документы</h3>
+            <p>Организационные шаги и вопросы для уточнения в официальных учреждениях.</p>
+            <a class="card-link" href="{{ url_for('category', slug='documents') }}">Подробнее →</a>
+        </article>
+
+        <article class="card">
+            <div class="card-icon">⌂</div>
+            <h3>Поминки и память</h3>
+            <p>Поминальные встречи и памятные услуги.</p>
+            <a class="card-link" href="{{ url_for('category', slug='memorial') }}">Подробнее →</a>
+        </article>
+    </div>
+
+    <div class="notice" style="margin-top: 28px;">
+        Каталог находится в разработке. Карточки описывают направления услуг,
+        а не подтверждённые предложения конкретных исполнителей.
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Поиск по сайту — Рядом{% endblock %}
+{% block meta_description %}Поиск по каталогу ритуальных услуг и полезным материалам проекта «Рядом».{% endblock %}
+
+{% block content %}
+<section class="container page-hero">
+    <div class="eyebrow">Поиск по сайту</div>
+    <h1>Что вы ищете?</h1>
+    <p class="lead">Введите название услуги или интересующую тему.</p>
+
+    <form class="search-form" action="{{ url_for('search') }}" method="get" role="search">
+        <input type="search" name="q" value="{{ query }}"
+               placeholder="Например, документы"
+               aria-label="Поисковый запрос" required>
+        <button class="button" type="submit">Найти</button>
+    </form>
+</section>
+
+<section class="container section">
+    {% if query %}
+        <h2>Результаты поиска</h2>
+        <p>Запрос: <strong>{{ query }}</strong></p>
+
+        {% if results %}
+            <div class="grid">
+                {% for item in results %}
+                    <article class="card">
+                        <h3>{{ item.title }}</h3>
+                        <p>{{ item.description }}</p>
+                        <a class="card-link" href="{{ item.url }}">Подробнее →</a>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                По этому запросу ничего не найдено. Попробуйте другие слова
+                или перейдите в каталог услуг.
+                <p><a href="{{ url_for('catalog') }}">Открыть каталог →</a></p>
+            </div>
+        {% endif %}
+    {% endif %}
+</section>
+{% endblock %}
