@@ -20,8 +20,7 @@ load_dotenv()
 # CONFIGURATION
 # ============================================================
 
-app = Flask(__name__)
-
+app = Flask(__name__, static_folder="public", static_url_path="")
 app.config["SECRET_KEY"] = os.getenv(
     "SECRET_KEY",
     "dev-secret-change-before-deployment",
@@ -619,4 +618,5 @@ if __name__ == "__main__":
         host="127.0.0.1",
         port=int(os.getenv("PORT", "5000")),
         debug=debug,
+        use_reloader=False,
     )

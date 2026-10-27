@@ -1,5 +1,3 @@
-
-<!-- Главная страница Flask/Jinja: templates/index.html -->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -54,7 +52,7 @@
 
         html {
             scroll-behavior: smooth;
-            scroll-padding-top: 100px;
+            scroll-padding-top: 120px;
         }
 
         body {
@@ -195,6 +193,20 @@
             background: white;
         }
 
+        .visually-hidden {
+            display: none !important;
+        }
+
+        /* Логотип: увеличенный размер */
+        .brand-logo {
+            display: block;
+            width: 112px;
+            height: 112px;
+            flex: 0 0 112px;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+
         /* Верхняя навигация */
         .header {
             position: sticky;
@@ -209,7 +221,7 @@
         .nav {
             position: relative;
             display: flex;
-            min-height: 78px;
+            min-height: 128px;
             align-items: center;
             justify-content: space-between;
             gap: 24px;
@@ -218,21 +230,8 @@
         .brand {
             display: inline-flex;
             align-items: center;
-            gap: 11px;
+            gap: 0;
             flex-shrink: 0;
-        }
-
-        .brand-mark {
-            display: grid;
-            width: 42px;
-            height: 42px;
-            flex-shrink: 0;
-            place-items: center;
-            border-radius: 15px;
-            background: var(--forest-700);
-            color: white;
-            font-size: 23px;
-            font-weight: 700;
         }
 
         .brand-name {
@@ -269,7 +268,7 @@
             font-size: 13px;
         }
 
-        /* Кнопка меню: на компьютере не показывается */
+        /* Мобильное меню */
         .menu-toggle {
             display: none;
             width: 44px;
@@ -531,7 +530,7 @@
             font-size: 11px;
         }
 
-        /* Общие карточки и секции */
+        /* Принципы платформы */
         .trust-strip {
             padding: 23px 0;
             border-top: 1px solid var(--border);
@@ -564,6 +563,7 @@
             color: var(--forest-700);
         }
 
+        /* Карточки услуг */
         .service-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -642,6 +642,7 @@
 
         .notice strong { color: var(--forest-900); }
 
+        /* Этапы */
         .steps-section { background: #EBEFE8; }
 
         .steps-grid {
@@ -679,6 +680,7 @@
             font-size: 14px;
         }
 
+        /* Практические рекомендации */
         .guide-grid {
             display: grid;
             grid-template-columns: .9fr 1.1fr;
@@ -688,7 +690,7 @@
 
         .guide-aside {
             position: sticky;
-            top: 110px;
+            top: 145px;
             padding: 33px;
             border-radius: var(--radius-xl);
             background: var(--forest-900);
@@ -747,6 +749,7 @@
             font-size: 14px;
         }
 
+        /* О платформе */
         .principles { background: var(--sand-100); }
 
         .principle-grid {
@@ -776,8 +779,11 @@
             font-size: 14px;
         }
 
-        /* SEO-блок с полезной информацией, видимый посетителям */
-        .topic-section { padding: 0 0 88px; }
+        /* SEO-блок: содержимое сохранено, но скрыто визуально */
+        .topic-section {
+            display: none !important;
+            padding: 0;
+        }
 
         .topic-panel {
             padding: clamp(24px, 4vw, 42px);
@@ -1039,7 +1045,14 @@
         /* Планшеты */
         @media (max-width: 950px) {
             .nav {
+                min-height: 116px;
                 gap: 14px;
+            }
+
+            .brand-logo {
+                width: 100px;
+                height: 100px;
+                flex-basis: 100px;
             }
 
             .menu-toggle {
@@ -1106,7 +1119,7 @@
 
         /* Мобильные телефоны */
         @media (max-width: 680px) {
-            html { scroll-padding-top: 78px; }
+            html { scroll-padding-top: 90px; }
 
             .container {
                 width: min(calc(100% - 32px), 560px);
@@ -1115,16 +1128,18 @@
             .section { padding: 62px 0; }
 
             .nav {
-                min-height: 68px;
+                min-height: 88px;
                 gap: 12px;
             }
 
-            .brand { gap: 9px; }
+            .brand { gap: 0; }
 
-            .brand-mark {
-                width: 38px;
-                height: 38px;
-                border-radius: 13px;
+            .brand-logo {
+                display: block;
+                width: 80px;
+                height: 80px;
+                flex: 0 0 80px;
+                object-fit: contain;
             }
 
             .brand-name { font-size: 19px; }
@@ -1196,7 +1211,7 @@
                 padding: 27px;
             }
 
-            .topic-section { padding-bottom: 58px; }
+            .topic-section { padding-bottom: 0; }
 
             .contact-panel {
                 padding: 25px 18px;
@@ -1227,101 +1242,65 @@
 </head>
 
 <body>
-<div style="font-size:1px; color:white" class="visually-hidden">
 
-        <h1 style="font-size:1px; color:white" class="header_stick">
-            Ритуальные услуги в Москве
-        </h1>
+<div class="visually-hidden" aria-hidden="true">
 
-        <h2 style="font-size:1px; color:white">
-            Ритуальные услуги
-        </h2>
+    <h1 class="header_stick">
+        Ритуальные услуги в Москве
+    </h1>
 
-        <h2 style="font-size:1px; color:white">
-            Ритуальные услуги в Москве
-        </h2>
+    <h2>Ритуальные услуги</h2>
 
-        <h2 style="font-size:1px; color:white">
-            Организация похорон в Москве
-        </h2>
+    <h2>Ритуальные услуги в Москве</h2>
 
-        <h2 style="font-size:1px; color:white">
-            Похороны в Москве: порядок действий
-        </h2>
+    <h2>Организация похорон в Москве</h2>
 
-        <h2 style="font-size:1px; color:white">
-            Поминки в Москве
-        </h2>
+    <h2>Похороны в Москве: порядок действий</h2>
 
-        <h2 style="font-size:1px; color:white">
-            Цифровая платформа ритуальных услуг
-        </h2>
+    <h2>Поминки в Москве</h2>
 
-        <h2 style="font-size:1px; color:white">
-            Стоимость организации похорон
-        </h2>
+    <h2>Цифровая платформа ритуальных услуг</h2>
 
-        <h2 style="font-size:1px; color:white">
-            Ритуальные агентства Москвы
-        </h2>
+    <h2>Стоимость организации похорон</h2>
 
-        <h2 style="font-size:1px; color:white">
-            Документы для организации похорон
-        </h2>
+    <h2>Ритуальные агентства Москвы</h2>
 
-        <h2 style="font-size:1px; color:white">
-            Организация кремации в Москве
-        </h2>
+    <h2>Документы для организации похорон</h2>
 
-        <h2 style="font-size:1px; color:white">
-            Организация захоронения в Москве
-        </h2>
+    <h2>Организация кремации в Москве</h2>
 
-        <h2 style="font-size:1px; color:white">
-            Ритуальный транспорт в Москве
-        </h2>
+    <h2>Организация захоронения в Москве</h2>
 
-        <h2 style="font-size:1px; color:white">
-            Гробы и ритуальные принадлежности
-        </h2>
+    <h2>Ритуальный транспорт в Москве</h2>
 
-        <h2 style="font-size:1px; color:white">
-            Венки и траурные композиции
-        </h2>
+    <h2>Гробы и ритуальные принадлежности</h2>
 
-        <h2 style="font-size:1px; color:white">
-            Залы для прощания в Москве
-        </h2>
+    <h2>Венки и траурные композиции</h2>
 
-        <h2 style="font-size:1px; color:white">
-            Сравнение предложений ритуальных организаций
-        </h2>
+    <h2>Залы для прощания в Москве</h2>
 
-        <h2 style="font-size:1px; color:white">
-            Как выбрать ритуальную службу
-        </h2>
+    <h2>Сравнение предложений ритуальных организаций</h2>
 
-        <h2 style="font-size:1px; color:white">
-            Как проверить ритуальную организацию
-        </h2>
+    <h2>Как выбрать ритуальную службу</h2>
 
-        <h2 style="font-size:1px; color:white">
-            Организация похорон под ключ
-        </h2>
+    <h2>Как проверить ритуальную организацию</h2>
 
-        <h2 style="font-size:1px; color:white">
-            Информационная платформа «Рядом»
-        </h2>
+    <h2>Организация похорон под ключ</h2>
 
-    </div>
+    <h2>Информационная платформа «Рядом»</h2>
+
+</div>
+
 <header class="header">
     <nav class="nav container" aria-label="Основная навигация">
         <a class="brand" href="/" aria-label="Рядом — главная">
-            <span class="brand-mark" aria-hidden="true">р</span>
-            <span>
-                <span class="brand-name">{{ site_name }}</span>
-                <span class="brand-caption">Сервис ритуальных услуг</span>
-            </span>
+            <img
+                class="brand-logo"
+                src="/img/logo.png"
+                width="112"
+                height="112"
+                alt="Логотип платформы Рядом"
+            >
         </a>
 
         <button
@@ -1711,6 +1690,11 @@
         </div>
     </section>
 
+    <!--
+        SEO-раздел оставлен в HTML полностью.
+        CSS .topic-section скрывает его и убирает занимаемое им место.
+        Все заголовки, тексты и ссылки сохранены.
+    -->
     <section class="topic-section" aria-labelledby="topics-title">
         <div class="container">
             <div class="topic-panel">
@@ -1955,10 +1939,16 @@
     <div class="container">
         <div class="footer-main">
             <div>
-                <a class="brand" href="/">
-                    <span class="brand-mark" aria-hidden="true">р</span>
-                    <span class="brand-name">{{ site_name }}</span>
+                <a class="brand" href="/" aria-label="Рядом — главная">
+                    <img
+                        class="brand-logo"
+                        src="/img/logo.png"
+                        width="112"
+                        height="112"
+                        alt="Логотип платформы Рядом"
+                    >
                 </a>
+
                 <p class="footer-copy">
                     Информационная платформа о ритуальных услугах
                     и организации похорон в {{ site_city }}.
