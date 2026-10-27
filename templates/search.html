@@ -5,38 +5,91 @@
 
 {% block content %}
 <section class="container page-hero">
-    <div class="eyebrow">Поиск по сайту</div>
-    <h1>Что вы ищете?</h1>
-    <p class="lead">Введите название услуги или интересующую тему.</p>
+    <div class="eyebrow">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        Поиск по сайту
+    </div>
 
-    <form class="search-form" action="{{ url_for('search') }}" method="get" role="search">
-        <input type="search" name="q" value="{{ query }}"
-               placeholder="Например, документы"
-               aria-label="Поисковый запрос" required>
-        <button class="button" type="submit">Найти</button>
+    <h1>Что вы ищете?</h1>
+
+    <p class="lead">
+        Введите название услуги или интересующую тему.
+    </p>
+
+    <form
+        class="search-form"
+        action="{{ url_for('search') }}"
+        method="get"
+        role="search"
+    >
+        <input
+            type="search"
+            name="q"
+            value="{{ query }}"
+            placeholder="Например, документы"
+            aria-label="Поисковый запрос"
+            required
+        >
+
+        <button class="button" type="submit">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            Найти
+        </button>
     </form>
 </section>
 
 <section class="container section">
     {% if query %}
-        <h2>Результаты поиска</h2>
-        <p>Запрос: <strong>{{ query }}</strong></p>
+        <div class="section-heading">
+            <h2>
+                <i class="fa-solid fa-list" aria-hidden="true"></i>
+                Результаты поиска
+            </h2>
+
+            <p>
+                Запрос: <strong>{{ query }}</strong>
+            </p>
+        </div>
 
         {% if results %}
             <div class="grid">
                 {% for item in results %}
                     <article class="card">
+                        <div class="card-icon" aria-hidden="true">
+                            <i class="fa-solid fa-file-lines"></i>
+                        </div>
+
                         <h3>{{ item.title }}</h3>
+
                         <p>{{ item.description }}</p>
-                        <a class="card-link" href="{{ item.url }}">Подробнее →</a>
+
+                        <a class="card-link" href="{{ item.url }}">
+                            Подробнее
+                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </a>
                     </article>
                 {% endfor %}
             </div>
         {% else %}
             <div class="empty-state">
-                По этому запросу ничего не найдено. Попробуйте другие слова
-                или перейдите в каталог услуг.
-                <p><a href="{{ url_for('catalog') }}">Открыть каталог →</a></p>
+                <div class="card-icon" aria-hidden="true">
+                    <i class="fa-solid fa-magnifying-glass-minus"></i>
+                </div>
+
+                <h3>Ничего не найдено</h3>
+
+                <p>
+                    По этому запросу ничего не найдено. Попробуйте другие слова
+                    или перейдите в каталог услуг.
+                </p>
+
+                <p>
+                    <a class="button" href="{{ url_for('catalog') }}">
+                        <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                        Открыть каталог
+                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </p>
             </div>
         {% endif %}
     {% endif %}

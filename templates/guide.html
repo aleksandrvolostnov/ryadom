@@ -5,14 +5,28 @@
 
 {% block content %}
 <section class="container page-hero">
-    <div class="breadcrumbs">
-        <a href="{{ url_for('index') }}">Главная</a> /
-        <a href="{{ url_for('guides') }}">Полезные материалы</a> /
-        <span>Статья</span>
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a href="{{ url_for('index') }}">
+            <i class="fa-solid fa-house" aria-hidden="true"></i>
+            Главная
+        </a>
+
+        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+
+        <a href="{{ url_for('guides') }}">Полезные материалы</a>
+
+        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+
+        <span aria-current="page">Статья</span>
+    </nav>
+
+    <div class="eyebrow">
+        <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+        Справочник
     </div>
 
-    <div class="eyebrow">Справочник</div>
     <h1>{{ article_title }}</h1>
+
     <p class="lead">{{ article_description }}</p>
 </section>
 
@@ -20,16 +34,36 @@
     <article class="content">
         {% for section in article_sections %}
             <section class="content-section">
-                <h2>{{ section.heading }}</h2>
+                <h2>
+                    <i class="fa-solid fa-file-lines" aria-hidden="true"></i>
+                    {{ section.heading }}
+                </h2>
+
                 <p>{{ section.text }}</p>
             </section>
         {% endfor %}
 
         <section class="content-section">
-            <h2>Продолжить изучение</h2>
-            <p>Откройте другие материалы или перейдите к тематическому каталогу.</p>
-            <a class="button" href="{{ url_for('guides') }}">Все материалы</a>
-            <a class="button button-secondary" href="{{ url_for('catalog') }}">Каталог услуг</a>
+            <h2>
+                <i class="fa-solid fa-compass" aria-hidden="true"></i>
+                Продолжить изучение
+            </h2>
+
+            <p>
+                Откройте другие материалы или перейдите к тематическому каталогу.
+            </p>
+
+            <div class="button-group">
+                <a class="button" href="{{ url_for('guides') }}">
+                    <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+                    Все материалы
+                </a>
+
+                <a class="button button-secondary" href="{{ url_for('catalog') }}">
+                    <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                    Каталог услуг
+                </a>
+            </div>
         </section>
     </article>
 </section>

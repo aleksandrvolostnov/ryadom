@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    >
+
     <title>Ритуальные услуги в Москве — организация похорон | Рядом</title>
     <meta name="description" content="Информационная платформа «Рядом»: организация похорон в Москве, ритуальный транспорт, принадлежности, документы, захоронение и кремация. Спокойные рекомендации и чек-лист первых действий.">
     <meta name="robots" content="index, follow, max-image-preview:large">
@@ -195,6 +200,59 @@
 
         .visually-hidden {
             display: none !important;
+        }
+
+        /* Иконки Font Awesome */
+        .service-icon i,
+        .float-icon i,
+        .note-icon i,
+        .trust-check i,
+        .symbol i,
+        .button i,
+        .card-link i,
+        .notice > i {
+            line-height: 1;
+        }
+
+        .service-icon i {
+            font-size: 22px;
+        }
+
+        .float-icon i {
+            font-size: 18px;
+        }
+
+        .note-icon i,
+        .trust-check i {
+            font-size: 13px;
+        }
+
+        .symbol i {
+            font-size: 25px;
+        }
+
+        .button i,
+        .card-link i {
+            font-size: 13px;
+            transition: transform .2s ease;
+        }
+
+        .button:hover i.fa-arrow-right,
+        .card-link:hover i.fa-arrow-right {
+            transform: translateX(3px);
+        }
+
+        .notice > i {
+            flex-shrink: 0;
+            margin-top: 4px;
+            color: var(--forest-700);
+            font-size: 17px;
+        }
+
+        .principle-card .symbol {
+            display: flex;
+            align-items: center;
+            min-height: 34px;
         }
 
         /* Логотип: увеличенный размер */
@@ -514,6 +572,7 @@
             place-items: center;
             border-radius: 13px;
             background: var(--sage-100);
+            color: var(--forest-700);
             font-size: 19px;
         }
 
@@ -598,6 +657,7 @@
             place-items: center;
             border-radius: 17px;
             background: var(--sage-100);
+            color: var(--forest-700);
             font-size: 23px;
         }
 
@@ -623,9 +683,6 @@
             font-size: 14px;
             font-weight: 700;
         }
-
-        .card-link span { transition: transform .2s ease; }
-        .card-link:hover span { transform: translateX(4px); }
 
         .notice {
             display: flex;
@@ -860,13 +917,20 @@
             position: absolute;
             top: 20px;
             right: 3px;
+            display: grid;
+            width: 24px;
+            height: 24px;
+            place-items: center;
             color: var(--forest-700);
-            font-size: 23px;
-            font-weight: 400;
-            content: "+";
+            font-family: "Font Awesome 6 Free";
+            font-size: 16px;
+            font-weight: 900;
+            content: "\f067";
         }
 
-        .faq-list details[open] summary::after { content: "−"; }
+        .faq-list details[open] summary::after {
+            content: "\f068";
+        }
 
         .faq-list details p {
             max-width: 760px;
@@ -1250,43 +1314,24 @@
     </h1>
 
     <h2>Ритуальные услуги</h2>
-
     <h2>Ритуальные услуги в Москве</h2>
-
     <h2>Организация похорон в Москве</h2>
-
     <h2>Похороны в Москве: порядок действий</h2>
-
     <h2>Поминки в Москве</h2>
-
     <h2>Цифровая платформа ритуальных услуг</h2>
-
     <h2>Стоимость организации похорон</h2>
-
     <h2>Ритуальные агентства Москвы</h2>
-
     <h2>Документы для организации похорон</h2>
-
     <h2>Организация кремации в Москве</h2>
-
     <h2>Организация захоронения в Москве</h2>
-
     <h2>Ритуальный транспорт в Москве</h2>
-
     <h2>Гробы и ритуальные принадлежности</h2>
-
     <h2>Венки и траурные композиции</h2>
-
     <h2>Залы для прощания в Москве</h2>
-
     <h2>Сравнение предложений ритуальных организаций</h2>
-
     <h2>Как выбрать ритуальную службу</h2>
-
     <h2>Как проверить ритуальную организацию</h2>
-
     <h2>Организация похорон под ключ</h2>
-
     <h2>Информационная платформа «Рядом»</h2>
 
 </div>
@@ -1321,7 +1366,7 @@
             <a href="{{ url_for('checklist') }}">Чек-лист</a>
             <a href="{{ url_for('about') }}">О платформе</a>
             <a class="button" href="{{ url_for('contacts') }}">
-                Контакты <span aria-hidden="true">↗</span>
+                Контакты <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
             </a>
         </div>
     </nav>
@@ -1354,7 +1399,7 @@
 
                 <div class="hero-actions">
                     <a class="button" href="{{ url_for('checklist') }}">
-                        Разобраться по шагам <span aria-hidden="true">→</span>
+                        Разобраться по шагам <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                     </a>
                     <a class="button button-light" href="{{ url_for('catalog') }}">
                         Посмотреть услуги
@@ -1362,7 +1407,9 @@
                 </div>
 
                 <div class="hero-note">
-                    <span class="note-icon" aria-hidden="true">✓</span>
+                    <span class="note-icon" aria-hidden="true">
+                        <i class="fa-solid fa-check"></i>
+                    </span>
                     <span>
                         Спокойная подача информации, возможность сравнить
                         варианты и заранее подготовить вопросы.
@@ -1385,7 +1432,9 @@
                 </div>
 
                 <div class="floating-card top">
-                    <span class="float-icon" aria-hidden="true">☘</span>
+                    <span class="float-icon" aria-hidden="true">
+                        <i class="fa-solid fa-leaf"></i>
+                    </span>
                     <span>
                         <strong>Понятные шаги</strong>
                         <small>Последовательность действий</small>
@@ -1393,7 +1442,9 @@
                 </div>
 
                 <div class="floating-card bottom">
-                    <span class="float-icon" aria-hidden="true">↗</span>
+                    <span class="float-icon" aria-hidden="true">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    </span>
                     <span>
                         <strong>Основные услуги</strong>
                         <small>В одном месте</small>
@@ -1406,15 +1457,21 @@
     <section class="trust-strip" aria-label="Принципы платформы">
         <div class="container trust-grid">
             <div class="trust-item">
-                <span class="trust-check" aria-hidden="true">✓</span>
+                <span class="trust-check" aria-hidden="true">
+                    <i class="fa-solid fa-check"></i>
+                </span>
                 <span>Структурированная информация</span>
             </div>
             <div class="trust-item">
-                <span class="trust-check" aria-hidden="true">✓</span>
+                <span class="trust-check" aria-hidden="true">
+                    <i class="fa-solid fa-check"></i>
+                </span>
                 <span>Понятное описание направлений услуг</span>
             </div>
             <div class="trust-item">
-                <span class="trust-check" aria-hidden="true">✓</span>
+                <span class="trust-check" aria-hidden="true">
+                    <i class="fa-solid fa-check"></i>
+                </span>
                 <span>Возможность подготовиться заранее</span>
             </div>
         </div>
@@ -1435,80 +1492,92 @@
 
             <div class="service-grid">
                 <article class="service-card">
-                    <span class="service-icon" aria-hidden="true">☘</span>
+                    <span class="service-icon" aria-hidden="true">
+                        <i class="fa-solid fa-leaf"></i>
+                    </span>
                     <h3>Организация похорон</h3>
                     <p>
                         Основные этапы, необходимые документы и вопросы,
                         которые следует уточнить при подготовке к церемонии.
                     </p>
                     <a class="card-link" href="{{ url_for('category', slug='organization') }}">
-                        Подробнее об услугах <span aria-hidden="true">→</span>
+                        Подробнее об услугах <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                     </a>
                 </article>
 
                 <article class="service-card">
-                    <span class="service-icon" aria-hidden="true">◇</span>
+                    <span class="service-icon" aria-hidden="true">
+                        <i class="fa-solid fa-ribbon"></i>
+                    </span>
                     <h3>Ритуальные принадлежности</h3>
                     <p>
                         Информация о гробах, текстиле, венках и других
                         принадлежностях с учётом выбранного формата церемонии.
                     </p>
                     <a class="card-link" href="{{ url_for('category', slug='coffins') }}">
-                        Посмотреть принадлежности <span aria-hidden="true">→</span>
+                        Посмотреть принадлежности <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                     </a>
                 </article>
 
                 <article class="service-card">
-                    <span class="service-icon" aria-hidden="true">↗</span>
+                    <span class="service-icon" aria-hidden="true">
+                        <i class="fa-solid fa-truck"></i>
+                    </span>
                     <h3>Ритуальный транспорт</h3>
                     <p>
                         На что обратить внимание при организации перевозки,
                         согласовании маршрута и времени подачи транспорта.
                     </p>
                     <a class="card-link" href="{{ url_for('category', slug='transport') }}">
-                        Подробнее о транспорте <span aria-hidden="true">→</span>
+                        Подробнее о транспорте <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                     </a>
                 </article>
 
                 <article class="service-card">
-                    <span class="service-icon" aria-hidden="true">⌂</span>
+                    <span class="service-icon" aria-hidden="true">
+                        <i class="fa-solid fa-landmark"></i>
+                    </span>
                     <h3>Захоронение и кремация</h3>
                     <p>
                         Общая информация о вариантах прощания и вопросах,
                         которые стоит обсудить с ответственными службами.
                     </p>
                     <a class="card-link" href="{{ url_for('guide_detail', slug='first-steps') }}">
-                        Читать рекомендации <span aria-hidden="true">→</span>
+                        Читать рекомендации <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                     </a>
                 </article>
 
                 <article class="service-card">
-                    <span class="service-icon" aria-hidden="true">♡</span>
+                    <span class="service-icon" aria-hidden="true">
+                        <i class="fa-solid fa-users"></i>
+                    </span>
                     <h3>Организация поминальной встречи</h3>
                     <p>
                         Подготовка места проведения встречи, согласование
                         количества гостей и формата обслуживания.
                     </p>
                     <a class="card-link" href="{{ url_for('category', slug='memorial') }}">
-                        Подробнее о поминальной встрече <span aria-hidden="true">→</span>
+                        Подробнее о поминальной встрече <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                     </a>
                 </article>
 
                 <article class="service-card">
-                    <span class="service-icon" aria-hidden="true">✳</span>
+                    <span class="service-icon" aria-hidden="true">
+                        <i class="fa-solid fa-spa"></i>
+                    </span>
                     <h3>Благоустройство места захоронения</h3>
                     <p>
                         Информация об уходе за местом захоронения,
                         памятниках, оградах и сезонном благоустройстве.
                     </p>
                     <a class="card-link" href="{{ url_for('category', slug='memorial') }}">
-                        Уход и благоустройство <span aria-hidden="true">→</span>
+                        Уход и благоустройство <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                     </a>
                 </article>
             </div>
 
             <div class="notice">
-                <span aria-hidden="true">ⓘ</span>
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
                 <div>
                     <strong>Обратите внимание.</strong>
                     Это обзор основных направлений. На данном этапе сайт
@@ -1584,7 +1653,7 @@
                     и последовательности действий.
                 </p>
                 <a class="button" href="#consultation">
-                    Подготовить вопросы <span aria-hidden="true">→</span>
+                    Подготовить вопросы <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                 </a>
             </aside>
 
@@ -1661,7 +1730,9 @@
 
             <div class="principle-grid">
                 <article class="principle-card">
-                    <div class="symbol" aria-hidden="true">↗</div>
+                    <div class="symbol" aria-hidden="true">
+                        <i class="fa-solid fa-compass"></i>
+                    </div>
                     <h3>Понятная информация</h3>
                     <p>
                         Объясняем назначение услуг и помогаем составить
@@ -1670,7 +1741,9 @@
                 </article>
 
                 <article class="principle-card">
-                    <div class="symbol" aria-hidden="true">◇</div>
+                    <div class="symbol" aria-hidden="true">
+                        <i class="fa-solid fa-list-check"></i>
+                    </div>
                     <h3>Осознанный выбор</h3>
                     <p>
                         Подсказываем, какие условия, состав работ
@@ -1679,7 +1752,9 @@
                 </article>
 
                 <article class="principle-card">
-                    <div class="symbol" aria-hidden="true">♡</div>
+                    <div class="symbol" aria-hidden="true">
+                        <i class="fa-solid fa-heart"></i>
+                    </div>
                     <h3>Бережный подход</h3>
                     <p>
                         Без давления и навязчивых обещаний.
@@ -1690,11 +1765,6 @@
         </div>
     </section>
 
-    <!--
-        SEO-раздел оставлен в HTML полностью.
-        CSS .topic-section скрывает его и убирает занимаемое им место.
-        Все заголовки, тексты и ссылки сохранены.
-    -->
     <section class="topic-section" aria-labelledby="topics-title">
         <div class="container">
             <div class="topic-panel">
@@ -1919,7 +1989,7 @@
                     </label>
 
                     <button class="button" type="submit">
-                        Проверить форму <span aria-hidden="true">→</span>
+                        Проверить форму <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                     </button>
 
                     <p class="form-footnote">

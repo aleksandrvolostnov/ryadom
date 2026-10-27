@@ -5,33 +5,68 @@
 
 {% block content %}
 <section class="container page-hero">
-    <div class="breadcrumbs">
-        <a href="{{ url_for('index') }}">Главная</a>
-        <span>/</span>
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a href="{{ url_for('index') }}">
+            <i class="fa-solid fa-house" aria-hidden="true"></i>
+            Главная
+        </a>
+
+        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+
         <a href="{{ url_for('catalog') }}">Каталог</a>
-        <span>/</span>
-        <span>{{ category_title }}</span>
+
+        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+
+        <span aria-current="page">{{ category_title }}</span>
+    </nav>
+
+    <div class="eyebrow">
+        <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+        Направление услуг
     </div>
 
-    <div class="eyebrow">Направление услуг</div>
     <h1>{{ category_title }}</h1>
+
     <p class="lead">{{ category_description }}</p>
 </section>
 
 <section class="container section">
     <div class="content">
         <section class="content-section">
-            <h2>Что необходимо уточнить</h2>
-            <ul>
-                <li>Какие именно услуги входят в предложение.</li>
-                <li>Какова итоговая стоимость с учётом дополнительных расходов.</li>
-                <li>Какие сроки и условия оплаты действуют.</li>
-                <li>Какие документы необходимы для оформления.</li>
+            <h2>
+                <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i>
+                Что необходимо уточнить
+            </h2>
+
+            <ul class="check-list">
+                <li>
+                    <i class="fa-solid fa-check" aria-hidden="true"></i>
+                    <span>Какие именно услуги входят в предложение.</span>
+                </li>
+
+                <li>
+                    <i class="fa-solid fa-check" aria-hidden="true"></i>
+                    <span>Какова итоговая стоимость с учётом дополнительных расходов.</span>
+                </li>
+
+                <li>
+                    <i class="fa-solid fa-check" aria-hidden="true"></i>
+                    <span>Какие сроки и условия оплаты действуют.</span>
+                </li>
+
+                <li>
+                    <i class="fa-solid fa-check" aria-hidden="true"></i>
+                    <span>Какие документы необходимы для оформления.</span>
+                </li>
             </ul>
         </section>
 
         <section class="content-section">
-            <h2>Как сравнивать предложения</h2>
+            <h2>
+                <i class="fa-solid fa-scale-balanced" aria-hidden="true"></i>
+                Как сравнивать предложения
+            </h2>
+
             <p>
                 Сравнивайте не только итоговую цену, но и состав услуг,
                 сроки выполнения, условия оплаты и ответственность исполнителя.
@@ -40,13 +75,27 @@
         </section>
 
         <section class="content-section">
-            <h2>Следующий шаг</h2>
+            <h2>
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                Следующий шаг
+            </h2>
+
             <p>
                 Посмотрите другие направления или воспользуйтесь справочными
                 материалами, чтобы подготовить вопросы к исполнителю.
             </p>
-            <a class="button" href="{{ url_for('catalog') }}">Вернуться в каталог</a>
-            <a class="button button-secondary" href="{{ url_for('guides') }}">Полезные материалы</a>
+
+            <div class="button-group">
+                <a class="button" href="{{ url_for('catalog') }}">
+                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                    Вернуться в каталог
+                </a>
+
+                <a class="button button-secondary" href="{{ url_for('guides') }}">
+                    <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+                    Полезные материалы
+                </a>
+            </div>
         </section>
     </div>
 </section>

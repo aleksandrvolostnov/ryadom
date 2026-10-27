@@ -5,8 +5,13 @@
 
 {% block content %}
 <section class="container page-hero">
-    <div class="eyebrow">Пошаговая памятка</div>
+    <div class="eyebrow">
+        <i class="fa-solid fa-list-check" aria-hidden="true"></i>
+        Пошаговая памятка
+    </div>
+
     <h1>Чек-лист организационных вопросов</h1>
+
     <p class="lead">
         Список, который поможет последовательно проверять выполненные
         шаги. Отметки работают в браузере, но пока не сохраняются.
@@ -14,33 +19,94 @@
 </section>
 
 <section class="container section">
-    <div class="content">
-        <section class="content-section">
-            <h2>1. Первичные действия</h2>
-            <label><input type="checkbox"> Уточнить необходимые официальные действия.</label><br>
-            <label><input type="checkbox"> Проверить актуальный перечень документов.</label><br>
-            <label><input type="checkbox"> Записать необходимые контакты и сроки.</label>
+    <div class="content checklist-content">
+
+        <section class="content-section checklist-section">
+            <h2>
+                <i class="fa-solid fa-clipboard-check" aria-hidden="true"></i>
+                1. Первичные действия
+            </h2>
+
+            <div class="checklist-items">
+                <label class="checklist-item">
+                    <input type="checkbox">
+                    <span>Уточнить необходимые официальные действия.</span>
+                </label>
+
+                <label class="checklist-item">
+                    <input type="checkbox">
+                    <span>Проверить актуальный перечень документов.</span>
+                </label>
+
+                <label class="checklist-item">
+                    <input type="checkbox">
+                    <span>Записать необходимые контакты и сроки.</span>
+                </label>
+            </div>
         </section>
 
-        <section class="content-section">
-            <h2>2. Выбор услуг</h2>
-            <label><input type="checkbox"> Получить полный перечень услуг.</label><br>
-            <label><input type="checkbox"> Уточнить итоговую стоимость.</label><br>
-            <label><input type="checkbox"> Проверить возможные дополнительные расходы.</label><br>
-            <label><input type="checkbox"> Согласовать сроки и условия оплаты.</label>
+        <section class="content-section checklist-section">
+            <h2>
+                <i class="fa-solid fa-handshake" aria-hidden="true"></i>
+                2. Выбор услуг
+            </h2>
+
+            <div class="checklist-items">
+                <label class="checklist-item">
+                    <input type="checkbox">
+                    <span>Получить полный перечень услуг.</span>
+                </label>
+
+                <label class="checklist-item">
+                    <input type="checkbox">
+                    <span>Уточнить итоговую стоимость.</span>
+                </label>
+
+                <label class="checklist-item">
+                    <input type="checkbox">
+                    <span>Проверить возможные дополнительные расходы.</span>
+                </label>
+
+                <label class="checklist-item">
+                    <input type="checkbox">
+                    <span>Согласовать сроки и условия оплаты.</span>
+                </label>
+            </div>
         </section>
 
-        <section class="content-section">
-            <h2>3. Подтверждение договорённостей</h2>
-            <label><input type="checkbox"> Проверить сведения об исполнителе.</label><br>
-            <label><input type="checkbox"> Сохранить расчёт и договорённости.</label><br>
-            <label><input type="checkbox"> Уточнить, кто отвечает за следующий шаг.</label>
+        <section class="content-section checklist-section">
+            <h2>
+                <i class="fa-solid fa-file-circle-check" aria-hidden="true"></i>
+                3. Подтверждение договорённостей
+            </h2>
+
+            <div class="checklist-items">
+                <label class="checklist-item">
+                    <input type="checkbox">
+                    <span>Проверить сведения об исполнителе.</span>
+                </label>
+
+                <label class="checklist-item">
+                    <input type="checkbox">
+                    <span>Сохранить расчёт и договорённости.</span>
+                </label>
+
+                <label class="checklist-item">
+                    <input type="checkbox">
+                    <span>Уточнить, кто отвечает за следующий шаг.</span>
+                </label>
+            </div>
         </section>
 
-        <p class="small">
-            Чек-лист носит информационный характер и не заменяет
-            официальные инструкции для конкретной ситуации.
-        </p>
+        <div class="notice checklist-notice">
+            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+
+            <p class="small">
+                Чек-лист носит информационный характер и не заменяет
+                официальные инструкции для конкретной ситуации.
+            </p>
+        </div>
+
     </div>
 </section>
 {% endblock %}

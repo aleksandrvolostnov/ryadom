@@ -1,11 +1,22 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    >
+
     <title>{% block title %}Рядом — организация ритуальных услуг в Москве{% endblock %}</title>
-    <meta name="description" content="{% block meta_description %}Понятная информация об организации похорон, ритуальных услугах, документах и стоимости. Проект «Рядом».{% endblock %}">
+
+    <meta
+        name="description"
+        content="{% block meta_description %}Понятная информация об организации похорон, ритуальных услугах, документах и стоимости. Проект «Рядом».{% endblock %}"
+    >
+
     <meta name="robots" content="{% block robots %}index, follow{% endblock %}">
     <meta name="theme-color" content="#F6F5F1">
 
@@ -74,6 +85,8 @@
             margin-inline: auto;
         }
 
+        /* ===== Шапка сайта ===== */
+
         .site-header {
             position: sticky;
             top: 0;
@@ -91,17 +104,35 @@
             gap: 24px;
         }
 
+        /* ===== Логотип ===== */
+
         .logo {
+            display: inline-flex;
+            align-items: center;
             flex-shrink: 0;
-            color: var(--forest-900);
             text-decoration: none;
-            font-size: 27px;
-            font-weight: 700;
-            letter-spacing: -1.5px;
+            line-height: 1;
         }
 
-        .logo span {
-            color: var(--sage-500);
+        .logo-image {
+            display: block;
+            width: 150px;
+            height: auto;
+            max-height: 54px;
+            object-fit: contain;
+        }
+
+        .logo:hover {
+            opacity: .85;
+        }
+
+        .site-footer .logo {
+            margin-bottom: 16px;
+        }
+
+        .site-footer .logo-image {
+            width: 135px;
+            max-height: 48px;
         }
 
         .nav-links {
@@ -122,6 +153,16 @@
         .nav-links a:hover {
             color: var(--sage-500);
         }
+
+        .nav-links a.button {
+            color: white;
+        }
+
+        .nav-links a.button:hover {
+            color: white;
+        }
+
+        /* ===== Кнопки ===== */
 
         .button {
             display: inline-flex;
@@ -155,6 +196,8 @@
             background: #cbdccc;
         }
 
+        /* ===== Заголовки и текст ===== */
+
         .page-hero {
             padding: 64px 0 34px;
         }
@@ -167,7 +210,9 @@
             text-transform: uppercase;
         }
 
-        h1, h2, h3 {
+        h1,
+        h2,
+        h3 {
             font-weight: 500;
             line-height: 1.2;
             letter-spacing: -1px;
@@ -199,9 +244,12 @@
             font-size: 17px;
         }
 
+        /* ===== Хлебные крошки ===== */
+
         .breadcrumbs {
             display: flex;
             flex-wrap: wrap;
+            align-items: center;
             gap: 8px;
             margin-bottom: 24px;
             color: var(--muted);
@@ -217,6 +265,8 @@
             color: var(--forest-700);
         }
 
+        /* ===== Секции ===== */
+
         .section {
             padding: 28px 0 64px;
         }
@@ -229,6 +279,8 @@
         .section-heading p {
             color: var(--muted);
         }
+
+        /* ===== Карточки ===== */
 
         .grid {
             display: grid;
@@ -256,6 +308,9 @@
         }
 
         .card-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
             color: var(--forest-700);
             font-size: 13px;
             font-weight: 600;
@@ -277,6 +332,8 @@
             color: var(--forest-700);
             font-size: 23px;
         }
+
+        /* ===== Текстовые блоки ===== */
 
         .content {
             max-width: 850px;
@@ -300,11 +357,18 @@
         }
 
         .notice {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
             margin: 20px 0;
             padding: 16px 20px;
             border-radius: 14px;
             background: var(--sand-100);
             color: var(--forest-900);
+        }
+
+        .notice p {
+            margin-bottom: 0;
         }
 
         .notice-success {
@@ -314,6 +378,8 @@
         .notice-error {
             background: #f5e1d9;
         }
+
+        /* ===== Поиск ===== */
 
         .search-form {
             display: flex;
@@ -331,6 +397,8 @@
             border-radius: 999px;
             background: var(--surface);
         }
+
+        /* ===== Формы ===== */
 
         .form {
             display: grid;
@@ -371,6 +439,8 @@
             margin-top: 6px;
         }
 
+        /* ===== Вспомогательные элементы ===== */
+
         .muted {
             color: var(--muted);
         }
@@ -379,6 +449,15 @@
             color: var(--muted);
             font-size: 12px;
         }
+
+        .empty-state {
+            padding: 30px;
+            border: 1px dashed var(--border);
+            border-radius: var(--radius);
+            color: var(--muted);
+        }
+
+        /* ===== Подвал ===== */
 
         .site-footer {
             margin-top: 30px;
@@ -396,6 +475,10 @@
             gap: 24px;
         }
 
+        .site-footer p {
+            max-width: 360px;
+        }
+
         .footer-links {
             display: flex;
             flex-wrap: wrap;
@@ -411,49 +494,138 @@
             color: var(--forest-700);
         }
 
-        .empty-state {
-            padding: 30px;
-            border: 1px dashed var(--border);
-            border-radius: var(--radius);
-            color: var(--muted);
+        /* ===== Дополнительные элементы страниц ===== */
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
         }
 
+        .check-list {
+            padding: 0;
+            list-style: none;
+        }
+
+        .check-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .check-list li > i {
+            margin-top: 5px;
+            color: var(--forest-700);
+        }
+
+        .checklist-items {
+            display: grid;
+            gap: 12px;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .checklist-item input {
+            flex-shrink: 0;
+            margin-top: 6px;
+            accent-color: var(--forest-700);
+        }
+
+        /* ===== Адаптивность: планшеты ===== */
+
         @media (max-width: 850px) {
+            .container {
+                width: calc(100% - 32px);
+            }
+
             .navbar {
                 align-items: flex-start;
-                padding: 16px 0;
+                gap: 16px;
             }
 
             .nav-links {
-                gap: 10px 16px;
+                gap: 10px 14px;
             }
 
             .grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
+
+            .card {
+                padding: 22px;
+            }
         }
 
+        /* ===== Адаптивность: смартфоны ===== */
+
         @media (max-width: 600px) {
+            body {
+                font-size: 14px;
+                line-height: 1.65;
+            }
+
             .container {
                 width: calc(100% - 28px);
             }
 
             .navbar {
                 flex-direction: column;
+                align-items: stretch;
                 gap: 12px;
+                padding: 16px 0;
+            }
+
+            .logo-image {
+                width: 130px;
+                max-height: 46px;
             }
 
             .nav-links {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
                 justify-content: flex-start;
-                gap: 10px 14px;
+                gap: 8px 12px;
             }
 
             .nav-links a {
                 font-size: 12px;
             }
 
+            .nav-links .button {
+                min-height: 40px;
+                padding: 9px 15px;
+            }
+
+            h1 {
+                font-size: clamp(30px, 8vw, 40px);
+                letter-spacing: -.7px;
+            }
+
+            h2 {
+                font-size: clamp(23px, 6vw, 29px);
+                letter-spacing: -.5px;
+            }
+
+            h3 {
+                font-size: 18px;
+            }
+
             .page-hero {
-                padding-top: 40px;
+                padding: 32px 0 24px;
+            }
+
+            .section {
+                padding: 24px 0 40px;
+            }
+
+            .section-heading {
+                margin-bottom: 20px;
             }
 
             .grid {
@@ -462,13 +634,46 @@
 
             .card,
             .content-section {
-                padding: 21px;
+                padding: 18px;
+                border-radius: 18px;
+            }
+
+            .search-form {
+                flex-direction: column;
+            }
+
+            .search-form input {
+                width: 100%;
+                min-width: 0;
+            }
+
+            .search-form .button {
+                width: 100%;
+            }
+
+            .button {
+                min-height: 44px;
+            }
+
+            .button-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .button-group .button {
+                width: 100%;
+            }
+
+            .site-footer {
+                padding: 28px 0;
             }
 
             .footer-inner {
                 flex-direction: column;
             }
         }
+
+        /* ===== Уменьшение анимации по настройкам устройства ===== */
 
         @media (prefers-reduced-motion: reduce) {
             *,
@@ -479,144 +684,33 @@
                 transition-duration: .01ms !important;
             }
         }
-        /* ===== Дополнительная адаптивность «Рядом» ===== */
 
-/* Изображения не выходят за границы контейнера */
-img,
-video,
-iframe {
-    max-width: 100%;
-}
+        /* ===== Защита от переполнения ===== */
 
-img {
-    height: auto;
-}
+        img,
+        video,
+        iframe {
+            max-width: 100%;
+        }
 
-/* Длинные слова и ссылки не расширяют страницу */
-h1,
-h2,
-h3,
-p,
-a {
-    overflow-wrap: anywhere;
-}
+        img {
+            height: auto;
+        }
 
-/* Карточки и секции могут сжиматься */
-.card,
-.content-section,
-.content,
-.section-heading {
-    min-width: 0;
-}
+        h1,
+        h2,
+        h3,
+        p,
+        a {
+            overflow-wrap: anywhere;
+        }
 
-/* Планшеты */
-@media (max-width: 850px) {
-    .container {
-        width: calc(100% - 32px);
-    }
-
-    .navbar {
-        gap: 16px;
-    }
-
-    .nav-links {
-        column-gap: 14px;
-        row-gap: 8px;
-    }
-
-    .card {
-        padding: 22px;
-    }
-}
-
-/* Смартфоны */
-@media (max-width: 600px) {
-    body {
-        font-size: 14px;
-        line-height: 1.65;
-    }
-
-    .container {
-        width: calc(100% - 28px);
-    }
-
-    .navbar {
-        align-items: stretch;
-    }
-
-    .logo {
-        font-size: 25px;
-    }
-
-    .nav-links {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 8px 12px;
-    }
-
-    .nav-links a {
-        font-size: 12px;
-    }
-
-    .nav-links .button {
-        min-height: 40px;
-        padding: 9px 15px;
-    }
-
-    h1 {
-        font-size: clamp(30px, 8vw, 40px);
-        letter-spacing: -0.7px;
-    }
-
-    h2 {
-        font-size: clamp(23px, 6vw, 29px);
-        letter-spacing: -0.5px;
-    }
-
-    h3 {
-        font-size: 18px;
-    }
-
-    .page-hero {
-        padding: 32px 0 24px;
-    }
-
-    .section {
-        padding: 24px 0 40px;
-    }
-
-    .section-heading {
-        margin-bottom: 20px;
-    }
-
-    .card,
-    .content-section {
-        padding: 18px;
-        border-radius: 18px;
-    }
-
-    .search-form {
-        flex-direction: column;
-    }
-
-    .search-form input {
-        width: 100%;
-        min-width: 0;
-    }
-
-    .search-form .button {
-        width: 100%;
-    }
-
-    .button {
-        min-height: 44px;
-    }
-
-    .site-footer {
-        padding: 28px 0;
-    }
-}
+        .card,
+        .content-section,
+        .content,
+        .section-heading {
+            min-width: 0;
+        }
     </style>
 
     {% block head_extra %}{% endblock %}
@@ -625,8 +719,17 @@ a {
 <body>
 <header class="site-header">
     <div class="container navbar">
-        <a class="logo" href="{{ url_for('index') }}" aria-label="Рядом — главная">
-            рядом<span>.</span>
+
+        <a
+            class="logo"
+            href="{{ url_for('index') }}"
+            aria-label="Рядом — главная"
+        >
+            <img
+                src="/img/logo.png"
+                alt="Рядом"
+                class="logo-image"
+            >
         </a>
 
         <nav class="nav-links" aria-label="Основная навигация">
@@ -634,8 +737,13 @@ a {
             <a href="{{ url_for('guides') }}">Полезное</a>
             <a href="{{ url_for('checklist') }}">Чек-лист</a>
             <a href="{{ url_for('about') }}">О проекте</a>
-            <a class="button" href="{{ url_for('contacts') }}">Связаться</a>
+
+            <a class="button" href="{{ url_for('contacts') }}">
+                Связаться
+                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+            </a>
         </nav>
+
     </div>
 </header>
 
@@ -647,7 +755,20 @@ a {
                     <div class="notice
                         {% if category == 'success' %}notice-success{% endif %}
                         {% if category == 'error' %}notice-error{% endif %}">
-                        {{ message }}
+
+                        <i
+                            class="fa-solid
+                            {% if category == 'success' %}
+                                fa-circle-check
+                            {% elif category == 'error' %}
+                                fa-circle-exclamation
+                            {% else %}
+                                fa-circle-info
+                            {% endif %}"
+                            aria-hidden="true"
+                        ></i>
+
+                        <p>{{ message }}</p>
                     </div>
                 {% endfor %}
             </div>
@@ -659,10 +780,25 @@ a {
 
 <footer class="site-footer">
     <div class="container footer-inner">
+
         <div>
-            <a class="logo" href="{{ url_for('index') }}">рядом<span>.</span></a>
+            <a
+                class="logo"
+                href="{{ url_for('index') }}"
+                aria-label="Рядом — главная"
+            >
+                <img
+                    src="/img/logo.png"
+                    alt="Рядом"
+                    class="logo-image"
+                >
+            </a>
+
             <p>Понятные шаги. Проверенные услуги. В вашем темпе.</p>
-            <p>Информационный проект. Сведения об исполнителях необходимо проверять.</p>
+
+            <p>
+                Информационный проект. Сведения об исполнителях необходимо проверять.
+            </p>
         </div>
 
         <nav class="footer-links" aria-label="Дополнительная навигация">
@@ -673,6 +809,7 @@ a {
         </nav>
 
         <div>© {{ current_year }} Рядом</div>
+
     </div>
 </footer>
 

@@ -5,8 +5,13 @@
 
 {% block content %}
 <section class="container page-hero">
-    <div class="eyebrow">О проекте</div>
+    <div class="eyebrow">
+        <i class="fa-solid fa-leaf" aria-hidden="true"></i>
+        О проекте
+    </div>
+
     <h1>Рядом — когда важно разобраться</h1>
+
     <p class="lead">
         Понятные шаги. Проверенные услуги. В вашем темпе.
         Мы создаём информационную платформу, которая помогает
@@ -17,27 +22,49 @@
 <section class="container section">
     <div class="grid">
         <article class="card">
-            <div class="card-icon">01</div>
+            <div class="card-icon" aria-hidden="true">
+                <i class="fa-solid fa-list-check"></i>
+            </div>
+
             <h3>Понятность</h3>
-            <p>Объясняем основные шаги простым языком и структурируем информацию.</p>
+
+            <p>
+                Объясняем основные шаги простым языком и структурируем информацию.
+            </p>
         </article>
 
         <article class="card">
-            <div class="card-icon">02</div>
+            <div class="card-icon" aria-hidden="true">
+                <i class="fa-solid fa-scale-balanced"></i>
+            </div>
+
             <h3>Прозрачность</h3>
-            <p>Помогаем разобраться в составе услуг, условиях и дополнительных расходах.</p>
+
+            <p>
+                Помогаем разобраться в составе услуг, условиях и дополнительных расходах.
+            </p>
         </article>
 
         <article class="card">
-            <div class="card-icon">03</div>
+            <div class="card-icon" aria-hidden="true">
+                <i class="fa-solid fa-heart"></i>
+            </div>
+
             <h3>Внимательность</h3>
-            <p>Предлагаем спокойный интерфейс и возможность изучать материалы в своём темпе.</p>
+
+            <p>
+                Предлагаем спокойный интерфейс и возможность изучать материалы в своём темпе.
+            </p>
         </article>
     </div>
 
     <div class="content" style="margin-top: 30px;">
         <section class="content-section">
-            <h2>На каком этапе проект</h2>
+            <h2>
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                На каком этапе проект
+            </h2>
+
             <p>
                 Сейчас «Рядом» — MVP информационной платформы.
                 Каталог, справочные страницы и интерфейсы находятся
@@ -47,13 +74,21 @@
         </section>
 
         <section class="content-section">
-            <h2>Что мы хотим улучшить</h2>
+            <h2>
+                <i class="fa-solid fa-compass" aria-hidden="true"></i>
+                Что мы хотим улучшить
+            </h2>
+
             <p>
                 Наша цель — сделать поиск информации более последовательным:
                 от понимания необходимых действий до сравнения состава
                 услуг и уточнения условий.
             </p>
-            <a class="button" href="{{ url_for('catalog') }}">Перейти в каталог</a>
+
+            <a class="button" href="{{ url_for('catalog') }}">
+                Перейти в каталог
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
         </section>
     </div>
 </section>

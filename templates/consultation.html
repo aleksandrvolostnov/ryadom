@@ -5,8 +5,13 @@
 
 {% block content %}
 <section class="container page-hero">
-    <div class="eyebrow">Обратная связь</div>
+    <div class="eyebrow">
+        <i class="fa-solid fa-comments" aria-hidden="true"></i>
+        Обратная связь
+    </div>
+
     <h1>Давайте разберёмся вместе</h1>
+
     <p class="lead">
         Заполните форму, чтобы проверить её работу.
         Сейчас данные не сохраняются и не передаются третьим лицам.
@@ -16,23 +21,35 @@
 <section class="container section">
     <div class="content">
         <section class="content-section">
-            <h2>Форма обратной связи</h2>
+            <h2>
+                <i class="fa-solid fa-envelope-open-text" aria-hidden="true"></i>
+                Форма обратной связи
+            </h2>
 
-            <form class="form" action="{{ url_for('consultation') }}" method="post">
+            <form
+                class="form"
+                action="{{ url_for('consultation') }}"
+                method="post"
+            >
                 <label for="name">
+                    <i class="fa-solid fa-user" aria-hidden="true"></i>
                     Как к вам обращаться
+
                     <input
                         id="name"
                         name="name"
                         type="text"
                         maxlength="100"
                         autocomplete="name"
+                        placeholder="Ваше имя"
                         required
                     >
                 </label>
 
                 <label for="phone">
+                    <i class="fa-solid fa-phone" aria-hidden="true"></i>
                     Телефон
+
                     <input
                         id="phone"
                         name="phone"
@@ -45,7 +62,9 @@
                 </label>
 
                 <label for="message">
+                    <i class="fa-solid fa-message" aria-hidden="true"></i>
                     Комментарий (необязательно)
+
                     <textarea
                         id="message"
                         name="message"
@@ -62,6 +81,7 @@
                         value="yes"
                         required
                     >
+
                     <span>
                         Я понимаю, что форма работает в демонстрационном режиме,
                         и согласен(на) на проверку введённых данных.
@@ -69,10 +89,12 @@
                 </label>
 
                 <button class="button" type="submit">
+                    <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
                     Проверить форму
                 </button>
 
                 <p class="small">
+                    <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
                     Отправка не создаёт реальную заявку. После проверки
                     введённые данные не сохраняются.
                 </p>

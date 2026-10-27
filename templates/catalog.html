@@ -5,8 +5,13 @@
 
 {% block content %}
 <section class="container page-hero">
-    <div class="eyebrow">Каталог · Москва</div>
+    <div class="eyebrow">
+        <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+        Каталог · Москва
+    </div>
+
     <h1>Услуги и организационные вопросы</h1>
+
     <p class="lead">
         Разбирайтесь в доступных вариантах постепенно.
         Здесь собраны основные направления услуг и полезная информация
@@ -14,65 +19,140 @@
     </p>
 
     <form class="search-form" action="{{ url_for('search') }}" method="get" role="search">
-        <input type="search" name="q" placeholder="Например, транспорт или документы"
-               aria-label="Поиск по каталогу" required>
-        <button class="button" type="submit">Найти</button>
+        <input
+            type="search"
+            name="q"
+            placeholder="Например, транспорт или документы"
+            aria-label="Поиск по каталогу"
+            required
+        >
+
+        <button class="button" type="submit">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            Найти
+        </button>
     </form>
 </section>
 
 <section class="container section">
     <div class="section-heading">
         <h2>Выберите направление</h2>
-        <p>Уточняйте состав услуг, сроки и итоговую стоимость до оформления заказа.</p>
+        <p>
+            Уточняйте состав услуг, сроки и итоговую стоимость до оформления заказа.
+        </p>
     </div>
 
     <div class="grid">
         <article class="card">
-            <div class="card-icon">✳</div>
+            <div class="card-icon" aria-hidden="true">
+                <i class="fa-solid fa-hands-holding-circle"></i>
+            </div>
+
             <h3>Организация похорон</h3>
-            <p>Последовательность действий, координация и организационные вопросы.</p>
-            <a class="card-link" href="{{ url_for('category', slug='organization') }}">Подробнее →</a>
+
+            <p>
+                Последовательность действий, координация и организационные вопросы.
+            </p>
+
+            <a class="card-link" href="{{ url_for('category', slug='organization') }}">
+                Подробнее
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
         </article>
 
         <article class="card">
-            <div class="card-icon">↗</div>
+            <div class="card-icon" aria-hidden="true">
+                <i class="fa-solid fa-truck"></i>
+            </div>
+
             <h3>Ритуальный транспорт</h3>
-            <p>Маршрут, время подачи и условия перевозки.</p>
-            <a class="card-link" href="{{ url_for('category', slug='transport') }}">Подробнее →</a>
+
+            <p>
+                Маршрут, время подачи и условия перевозки.
+            </p>
+
+            <a class="card-link" href="{{ url_for('category', slug='transport') }}">
+                Подробнее
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
         </article>
 
         <article class="card">
-            <div class="card-icon">◇</div>
+            <div class="card-icon" aria-hidden="true">
+                <i class="fa-solid fa-box"></i>
+            </div>
+
             <h3>Гробы и принадлежности</h3>
-            <p>Материалы, комплектация и возможные дополнительные расходы.</p>
-            <a class="card-link" href="{{ url_for('category', slug='coffins') }}">Подробнее →</a>
+
+            <p>
+                Материалы, комплектация и возможные дополнительные расходы.
+            </p>
+
+            <a class="card-link" href="{{ url_for('category', slug='coffins') }}">
+                Подробнее
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
         </article>
 
         <article class="card">
-            <div class="card-icon">○</div>
+            <div class="card-icon" aria-hidden="true">
+                <i class="fa-solid fa-dove"></i>
+            </div>
+
             <h3>Церемония прощания</h3>
-            <p>Подготовка церемонии и согласование её основных деталей.</p>
-            <a class="card-link" href="{{ url_for('category', slug='ceremony') }}">Подробнее →</a>
+
+            <p>
+                Подготовка церемонии и согласование её основных деталей.
+            </p>
+
+            <a class="card-link" href="{{ url_for('category', slug='ceremony') }}">
+                Подробнее
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
         </article>
 
         <article class="card">
-            <div class="card-icon">▤</div>
+            <div class="card-icon" aria-hidden="true">
+                <i class="fa-solid fa-file-lines"></i>
+            </div>
+
             <h3>Документы</h3>
-            <p>Организационные шаги и вопросы для уточнения в официальных учреждениях.</p>
-            <a class="card-link" href="{{ url_for('category', slug='documents') }}">Подробнее →</a>
+
+            <p>
+                Организационные шаги и вопросы для уточнения в официальных учреждениях.
+            </p>
+
+            <a class="card-link" href="{{ url_for('category', slug='documents') }}">
+                Подробнее
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
         </article>
 
         <article class="card">
-            <div class="card-icon">⌂</div>
+            <div class="card-icon" aria-hidden="true">
+                <i class="fa-solid fa-monument"></i>
+            </div>
+
             <h3>Поминки и память</h3>
-            <p>Поминальные встречи и памятные услуги.</p>
-            <a class="card-link" href="{{ url_for('category', slug='memorial') }}">Подробнее →</a>
+
+            <p>
+                Поминальные встречи и памятные услуги.
+            </p>
+
+            <a class="card-link" href="{{ url_for('category', slug='memorial') }}">
+                Подробнее
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
         </article>
     </div>
 
     <div class="notice" style="margin-top: 28px;">
-        Каталог находится в разработке. Карточки описывают направления услуг,
-        а не подтверждённые предложения конкретных исполнителей.
+        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+
+        <p>
+            Каталог находится в разработке. Карточки описывают направления услуг,
+            а не подтверждённые предложения конкретных исполнителей.
+        </p>
     </div>
 </section>
 {% endblock %}

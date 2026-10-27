@@ -5,8 +5,13 @@
 
 {% block content %}
 <section class="container page-hero">
-    <div class="eyebrow">Контакты</div>
+    <div class="eyebrow">
+        <i class="fa-solid fa-address-card" aria-hidden="true"></i>
+        Контакты
+    </div>
+
     <h1>Мы на связи</h1>
+
     <p class="lead">
         На этом этапе сайт находится в разработке.
         Форма позволяет проверить интерфейс, но реальный канал
@@ -17,19 +22,30 @@
 <section class="container section">
     <div class="content">
         <section class="content-section">
-            <h2>Связь с проектом</h2>
+            <h2>
+                <i class="fa-solid fa-comments" aria-hidden="true"></i>
+                Связь с проектом
+            </h2>
+
             <p>
                 Для демонстрации формы перейдите на страницу обратной связи.
                 До подключения реального канала не отправляйте через сайт
                 персональные или чувствительные сведения.
             </p>
+
             <a class="button" href="{{ url_for('consultation') }}">
+                <i class="fa-solid fa-envelope" aria-hidden="true"></i>
                 Открыть форму
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
             </a>
         </section>
 
         <section class="content-section">
-            <h2>Важно знать</h2>
+            <h2>
+                <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+                Важно знать
+            </h2>
+
             <p>
                 У проекта пока нет подключённой службы поддержки,
                 которая принимает и обрабатывает обращения.

@@ -5,8 +5,13 @@
 
 {% block content %}
 <section class="container page-hero">
-    <div class="eyebrow">Справочник</div>
+    <div class="eyebrow">
+        <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+        Справочник
+    </div>
+
     <h1>Полезные материалы</h1>
+
     <p class="lead">
         Понятные объяснения организационных вопросов,
         которые помогут подготовиться к следующему шагу.
@@ -16,24 +21,54 @@
 <section class="container section">
     <div class="grid">
         <article class="card">
-            <div class="card-icon">01</div>
+            <div class="card-icon" aria-hidden="true">
+                <i class="fa-solid fa-list-check"></i>
+            </div>
+
             <h3>Что делать в первую очередь</h3>
-            <p>Последовательность организационных действий и необходимые уточнения.</p>
-            <a class="card-link" href="{{ url_for('guide_detail', slug='first-steps') }}">Читать материал →</a>
+
+            <p>
+                Последовательность организационных действий и необходимые уточнения.
+            </p>
+
+            <a class="card-link" href="{{ url_for('guide_detail', slug='first-steps') }}">
+                Читать материал
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
         </article>
 
         <article class="card">
-            <div class="card-icon">02</div>
+            <div class="card-icon" aria-hidden="true">
+                <i class="fa-solid fa-calculator"></i>
+            </div>
+
             <h3>Как сравнивать стоимость</h3>
-            <p>На что смотреть в расчётах и как уточнять состав предложения.</p>
-            <a class="card-link" href="{{ url_for('guide_detail', slug='service-costs') }}">Читать материал →</a>
+
+            <p>
+                На что смотреть в расчётах и как уточнять состав предложения.
+            </p>
+
+            <a class="card-link" href="{{ url_for('guide_detail', slug='service-costs') }}">
+                Читать материал
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
         </article>
 
         <article class="card">
-            <div class="card-icon">03</div>
+            <div class="card-icon" aria-hidden="true">
+                <i class="fa-solid fa-file-circle-check"></i>
+            </div>
+
             <h3>Документы и оформление</h3>
-            <p>Как подготовить вопросы и проверить актуальные требования.</p>
-            <a class="card-link" href="{{ url_for('guide_detail', slug='documents-guide') }}">Читать материал →</a>
+
+            <p>
+                Как подготовить вопросы и проверить актуальные требования.
+            </p>
+
+            <a class="card-link" href="{{ url_for('guide_detail', slug='documents-guide') }}">
+                Читать материал
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
         </article>
     </div>
 </section>
