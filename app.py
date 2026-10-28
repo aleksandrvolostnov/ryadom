@@ -1,7 +1,6 @@
 
 import os
 from datetime import datetime, timezone
-from xml.sax.saxutils import escape
 
 from dotenv import load_dotenv
 from flask import (
@@ -61,6 +60,7 @@ def inject_global_variables():
 @app.after_request
 def add_response_headers(response):
     """Дополнительные HTTP-заголовки."""
+
     # Поисковым роботам не нужно индексировать результаты внутреннего поиска.
     if request.endpoint == "search":
         response.headers["X-Robots-Tag"] = "noindex, follow"
@@ -534,85 +534,6 @@ def consultation():
     )
 
     return redirect(url_for("consultation"))
-
-
-# ============================================================
-# ROBOTS.TXT
-# ============================================================
-
-@app.route("/robots.txt", methods=["GET"])
-def robots():
-    base_url = app.config["SITE_URL"]
-
-    content = (
-        "User-agent: *\n"
-        "Allow: /\n"
-        "\n"
-        f"Sitemap: {base_url}/sitemap.xml\n"
-    )
-
-    response = make_response(content, 200)
-    response.headers["Content-Type"] = "text/plain; charset=utf-8"
-    response.headers["Cache-Control"] = "public, max-age=3600"
-    return response
-
-
-# ============================================================
-# SITEMAP.XML
-# Only canonical URLs from the current demo data are included.
-# No lastmod is emitted because actual modification dates
-# are not tracked by this application.
-# ============================================================
-
-@app.route("/sitemap.xml", methods=["GET"])
-def sitemap():
-    base_url = app.config["SITE_URL"]
-
-    paths = [
-        "/",
-        "/catalog",
-        "/guides",
-        "/checklist",
-        "/about",
-        "/contacts",
-    ]
-
-    paths.extend(
-        f"/category/{slug}"
-        for slug in CATEGORIES
-    )
-
-    paths.extend(
-        f"/service/{slug}"
-        for slug in SERVICES
-    )
-
-    paths.extend(
-        f"/guide/{slug}"
-        for slug in ARTICLES
-    )
-
-    urls_xml = []
-
-    for path in paths:
-        location = escape(f"{base_url}{path}")
-        urls_xml.append(
-            "<url>"
-            f"<loc>{location}</loc>"
-            "</url>"
-        )
-
-    xml = (
-        '<?xml version="1.0" encoding="UTF-8"?>'
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-        + "".join(urls_xml)
-        + "</urlset>"
-    )
-
-    response = make_response(xml, 200)
-    response.headers["Content-Type"] = "application/xml; charset=utf-8"
-    response.headers["Cache-Control"] = "public, max-age=3600"
-    return response
 
 
 # ============================================================

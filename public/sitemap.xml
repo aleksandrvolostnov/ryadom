@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://рядом.site/</loc></url>
+  <url><loc>https://рядом.site/catalog</loc></url>
+  <url><loc>https://рядом.site/guides</loc></url>
+  <url><loc>https://рядом.site/checklist</loc></url>
+  <url><loc>https://рядом.site/about</loc></url>
+  <url><loc>https://рядом.site/contacts</loc></url>
+
+  <url><loc>https://рядом.site/category/organization</loc></url>
+  <url><loc>https://рядом.site/category/transport</loc></url>
+  <url><loc>https://рядом.site/category/coffins</loc></url>
+  <url><loc>https://рядом.site/category/ceremony</loc></url>
+  <url><loc>https://рядом.site/category/documents</loc></url>
+  <url><loc>https://рядом.site/category/memorial</loc></url>
+
+  <url><loc>https://рядом.site/service/organization-consultation</loc></url>
+  <url><loc>https://рядом.site/service/funeral-transport</loc></url>
+  <url><loc>https://рядом.site/service/coffin-selection</loc></url>
+  <url><loc>https://рядом.site/service/farewell-ceremony</loc></url>
+  <url><loc>https://рядом.site/service/documents-check</loc></url>
+  <url><loc>https://рядом.site/service/memorial-services</loc></url>
+
+  <url><loc>https://рядом.site/guide/first-steps</loc></url>
+  <url><loc>https://рядом.site/guide/service-costs</loc></url>
+  <url><loc>https://рядом.site/guide/documents-guide</loc></url>
+</urlset>
