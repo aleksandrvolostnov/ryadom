@@ -1,3 +1,4 @@
+
 import os
 from datetime import datetime, timezone
 from xml.sax.saxutils import escape
@@ -8,6 +9,7 @@ from flask import (
     abort,
     flash,
     jsonify,
+    make_response,
     redirect,
     render_template,
     request,
@@ -16,32 +18,58 @@ from flask import (
 
 load_dotenv()
 
+
 # ============================================================
 # CONFIGURATION
 # ============================================================
 
 app = Flask(__name__, static_folder="public", static_url_path="")
-app.config["SECRET_KEY"] = os.getenv(
-    "SECRET_KEY",
-    "dev-secret-change-before-deployment",
-)
+
+secret_key = os.getenv("SECRET_KEY")
+
+# На Vercel SECRET_KEY должен быть задан в Environment Variables.
+if not secret_key and os.getenv("VERCEL"):
+    raise RuntimeError(
+        "SECRET_KEY is not configured. "
+        "Add a secure SECRET_KEY in Vercel Environment Variables."
+    )
+
+app.config["SECRET_KEY"] = secret_key or "dev-only-change-me"
 app.config["SITE_NAME"] = os.getenv("SITE_NAME", "Рядом")
 app.config["SITE_CITY"] = os.getenv("SITE_CITY", "Москва")
 app.config["SITE_URL"] = os.getenv(
     "SITE_URL",
     "http://127.0.0.1:5000",
-).rstrip("/")
+).strip().rstrip("/")
+
+# Убираем завершающий слеш из URL и не допускаем пустого значения.
+if not app.config["SITE_URL"]:
+    app.config["SITE_URL"] = "http://127.0.0.1:5000"
 
 
 @app.context_processor
 def inject_global_variables():
-    """Общие переменные, доступные во всех Jinja-шаблонах."""
+    """Общие переменные для Jinja-шаблонов."""
     return {
         "current_year": datetime.now().year,
         "site_name": app.config["SITE_NAME"],
         "site_city": app.config["SITE_CITY"],
         "site_url": app.config["SITE_URL"],
     }
+
+
+@app.after_request
+def add_response_headers(response):
+    """Дополнительные HTTP-заголовки."""
+    # Поисковым роботам не нужно индексировать результаты внутреннего поиска.
+    if request.endpoint == "search":
+        response.headers["X-Robots-Tag"] = "noindex, follow"
+
+    # Не позволяем кешировать постоянные редиректы во время настройки SEO.
+    if response.status_code in (301, 308):
+        response.headers["Cache-Control"] = "no-cache"
+
+    return response
 
 
 # ============================================================
@@ -268,16 +296,21 @@ def index():
 
 # ============================================================
 # CATALOG
+# Canonical URL: /catalog
 # ============================================================
 
 @app.route("/catalog", methods=["GET"])
-@app.route("/services", methods=["GET"])
 def catalog():
     return render_template(
         "catalog.html",
         categories=CATEGORIES,
         services=SERVICES,
     )
+
+
+@app.route("/services", methods=["GET"])
+def services_redirect():
+    return redirect(url_for("catalog"), code=301)
 
 
 # ============================================================
@@ -332,6 +365,7 @@ def service_detail(slug):
 
 # ============================================================
 # SEARCH
+# Search results are excluded from indexing.
 # ============================================================
 
 @app.route("/search", methods=["GET"])
@@ -378,24 +412,33 @@ def search():
                     "url": url_for("guide_detail", slug=slug),
                 })
 
-    return render_template(
-        "search.html",
-        query=query,
-        results=results,
+    response = make_response(
+        render_template(
+            "search.html",
+            query=query,
+            results=results,
+        )
     )
+    response.headers["X-Robots-Tag"] = "noindex, follow"
+    return response
 
 
 # ============================================================
 # GUIDES LIST
+# Canonical URL: /guides
 # ============================================================
 
 @app.route("/guides", methods=["GET"])
-@app.route("/articles", methods=["GET"])
 def guides():
     return render_template(
         "guides.html",
         articles=ARTICLES,
     )
+
+
+@app.route("/articles", methods=["GET"])
+def articles_redirect():
+    return redirect(url_for("guides"), code=301)
 
 
 # ============================================================
@@ -447,6 +490,7 @@ def contacts():
 
 # ============================================================
 # CONSULTATION FORM
+# This is still a demo form: no data is stored or sent.
 # ============================================================
 
 @app.route("/consultation", methods=["GET", "POST"])
@@ -463,14 +507,12 @@ def consultation():
 
     if not name:
         errors.append("Укажите имя.")
-
-    if len(name) > 100:
+    elif len(name) > 100:
         errors.append("Имя не должно превышать 100 символов.")
 
     if not phone:
         errors.append("Укажите номер телефона.")
-
-    if len(phone) > 30:
+    elif len(phone) > 30:
         errors.append("Номер телефона слишком длинный.")
 
     if len(message) > 1000:
@@ -485,9 +527,6 @@ def consultation():
 
         return redirect(url_for("consultation"))
 
-    # Важно:
-    # Данные формы не сохраняются и не отправляются.
-    # Это демонстрационный MVP без базы данных и почтового сервиса.
     flash(
         "Проверка формы прошла успешно. Реальная отправка обращений "
         "пока не подключена, заявка не создана.",
@@ -503,30 +542,36 @@ def consultation():
 
 @app.route("/robots.txt", methods=["GET"])
 def robots():
+    base_url = app.config["SITE_URL"]
+
     content = (
         "User-agent: *\n"
         "Allow: /\n"
-        f"Sitemap: {app.config['SITE_URL']}/sitemap.xml\n"
+        "\n"
+        f"Sitemap: {base_url}/sitemap.xml\n"
     )
 
-    return content, 200, {
-        "Content-Type": "text/plain; charset=utf-8",
-    }
+    response = make_response(content, 200)
+    response.headers["Content-Type"] = "text/plain; charset=utf-8"
+    response.headers["Cache-Control"] = "public, max-age=3600"
+    return response
 
 
 # ============================================================
 # SITEMAP.XML
+# Only canonical URLs from the current demo data are included.
+# No lastmod is emitted because actual modification dates
+# are not tracked by this application.
 # ============================================================
 
 @app.route("/sitemap.xml", methods=["GET"])
 def sitemap():
-    # В sitemap добавляем только страницы, доступные без параметров.
+    base_url = app.config["SITE_URL"]
+
     paths = [
         "/",
         "/catalog",
-        "/services",
         "/guides",
-        "/articles",
         "/checklist",
         "/about",
         "/contacts",
@@ -547,29 +592,27 @@ def sitemap():
         for slug in ARTICLES
     )
 
-    lastmod = datetime.now(timezone.utc).date().isoformat()
-
-    urls = []
+    urls_xml = []
 
     for path in paths:
-        location = escape(f"{app.config['SITE_URL']}{path}")
-        urls.append(
+        location = escape(f"{base_url}{path}")
+        urls_xml.append(
             "<url>"
             f"<loc>{location}</loc>"
-            f"<lastmod>{lastmod}</lastmod>"
             "</url>"
         )
 
     xml = (
         '<?xml version="1.0" encoding="UTF-8"?>'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-        + "".join(urls)
+        + "".join(urls_xml)
         + "</urlset>"
     )
 
-    return xml, 200, {
-        "Content-Type": "application/xml; charset=utf-8",
-    }
+    response = make_response(xml, 200)
+    response.headers["Content-Type"] = "application/xml; charset=utf-8"
+    response.headers["Cache-Control"] = "public, max-age=3600"
+    return response
 
 
 # ============================================================
@@ -616,7 +659,7 @@ if __name__ == "__main__":
 
     app.run(
         host="127.0.0.1",
-        port=int(os.getenv("PORT", "8000")),
+        port=int(os.getenv("PORT", "5000")),
         debug=debug,
         use_reloader=False,
     )

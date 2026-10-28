@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+ {% extends "base.html" %}
 
 {% block title %}Рядом — сервисы и помощь рядом с вами{% endblock %}
 
@@ -48,8 +48,6 @@
     --muted: var(--text-muted, #6B7770);
     --border: var(--border-color, #E5E7DF);
 
-    /* Локальные переменные главной страницы.
-       Не переопределяют переменные base.html. */
     --home-shadow-soft: 0 16px 45px rgba(36, 55, 47, .08);
     --home-shadow-card: var(--shadow-card, 0 8px 26px rgba(36, 55, 47, .06));
 
@@ -198,6 +196,22 @@
 .home-button--primary:hover {
     color: #fff;
     background: var(--forest-900);
+}
+
+/* Кнопка «Перейти в каталог»: светлая тема */
+:root[data-theme="light"] .home-page a.home-button--catalog,
+:root[data-theme="light"] .home-page a.home-button--catalog:visited,
+:root[data-theme="light"] .home-page a.home-button--catalog:hover,
+:root[data-theme="light"] .home-page a.home-button--catalog:focus-visible {
+    color: #FFFFFF !important;
+}
+
+/* Кнопка «Перейти в каталог»: тёмная тема */
+:root[data-theme="dark"] .home-page a.home-button--catalog,
+:root[data-theme="dark"] .home-page a.home-button--catalog:visited,
+:root[data-theme="dark"] .home-page a.home-button--catalog:hover,
+:root[data-theme="dark"] .home-page a.home-button--catalog:focus-visible {
+    color: #24372F !important;
 }
 
 .home-button--secondary {
@@ -870,7 +884,6 @@
     line-height: 1.85;
 }
 
-/* Скрытый тематический блок сохранён для совместимости. */
 .home-topic-panel {
     display: none !important;
 }
@@ -1146,8 +1159,6 @@
 
 /* =========================================================
    ТЁМНАЯ ТЕМА
-   Используется при системной настройке тёмной темы.
-   Если base.html управляет темой через класс, см. примечание ниже.
    ========================================================= */
 
 @media (prefers-color-scheme: dark) {
@@ -1645,7 +1656,7 @@
                 </p>
 
                 <div class="home-hero__actions">
-                    <a class="home-button home-button--primary"
+                    <a class="home-button home-button--primary home-button--catalog"
                        href="{{ url_for('catalog') }}">
                         <span>Перейти в каталог</span>
                         <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
