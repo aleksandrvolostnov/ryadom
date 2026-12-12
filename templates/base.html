@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -52,6 +51,17 @@
     <meta property="og:title" content="{% block og_title %}{{ self.title() }}{% endblock %}">
     <meta property="og:description" content="{% block og_description %}{{ self.meta_description() }}{% endblock %}">
     <meta property="og:url" content="{{ config.SITE_URL }}{{ request.path }}">
+
+    <!-- Яндекс.Метрика -->
+    {% if ya_metrica_id %}
+    <script type="text/javascript">
+       (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+       m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+       (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+       ym({{ ya_metrica_id }}, "init", {clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true});
+    </script>
+    <noscript><div><img src="https://mc.yandex.ru/watch/{{ ya_metrica_id }}" style="position:absolute;left:-9999px;" alt="" /></div></noscript>
+    {% endif %}
 
     <style>
         /* ==================================================
@@ -337,6 +347,29 @@
 
         .nav-links a.button:hover {
             color: var(--button-text) !important;
+        }
+
+        /* Иконки в навигации */
+        .nav-links a i {
+            margin-right: 4px;
+            font-size: 13px;
+        }
+
+        /* Бейдж корзины */
+        .cart-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 6px;
+            margin-left: 4px;
+            border-radius: 10px;
+            background: var(--clay-500);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1;
         }
 
         /* ==================================================
@@ -1016,21 +1049,42 @@
             border: 0 !important;
             clip-path: inset(50%) !important;
         }
-        /* По умолчанию — логотип светлой темы */
-.logo-image {
-    content: url("/img/logo.png");
-}
 
-/* Логотип для тёмной темы сайта */
-:root[data-theme="dark"] .logo-image {
-    content: url("/img/logo-2.png");
-}
+        /* По умолчанию — логотип светлой темы */
+        .logo-image {
+            content: url("/img/logo.png");
+        }
+
+        /* Логотип для тёмной темы сайта */
+        :root[data-theme="dark"] .logo-image {
+            content: url("/img/logo-2.png");
+        }
     </style>
 
     {% block head_extra %}{% endblock %}
 </head>
 
 <body>
+
+ <div class="home-seo-headings visually-hidden">
+        <h1>Рядом — каталог услуг и помощь в {{ site_city }}</h1>
+        <h2>Каталог услуг в {{ site_city }}</h2>
+        <h2>Как выбрать подходящую организацию</h2>
+        <h2>Как сравнить стоимость услуг</h2>
+        <h2>Организация и сопровождение</h2>
+        <h2>Подбор и оформление необходимых товаров</h2>
+        <h2>Транспортные услуги</h2>
+        <h2>Памятники и мемориальные изделия</h2>
+        <h2>Организация церемонии</h2>
+        <h2>Документы и оформление</h2>
+        <h2>Первые шаги: полезная инструкция</h2>
+        <h2>Из чего складывается стоимость услуг</h2>
+        <h2>Какие документы могут понадобиться</h2>
+        <h2>Как получить консультацию</h2>
+        <h2>Как работает сервис Рядом</h2>
+        <h2>Ответы на часто задаваемые вопросы</h2>
+        <h2>Консультация по выбору услуг</h2>
+    </div>
 <header class="site-header">
     <div class="container navbar">
 
@@ -1054,26 +1108,37 @@
         </a>
 
         <nav class="nav-links" aria-label="Основная навигация">
-            <a href="{{ url_for('catalog') }}">Услуги</a>
-            <a href="{{ url_for('guides') }}">Полезное</a>
-            <a href="{{ url_for('checklist') }}">Чек-лист</a>
-            <a href="{{ url_for('about') }}">О проекте</a>
+    <a href="{{ url_for('catalog') }}">Услуги</a>
+    <a href="{{ url_for('guides') }}">Полезное</a>
+    <a href="{{ url_for('ai_assistant') }}">ИИ-ассистент</a>
+    <a href="{{ url_for('cart') }}" title="Корзина">
+        <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+        {% if cart_count %}<span class="cart-badge">{{ cart_count }}</span>{% endif %}
+    </a>
 
-            <a class="button" href="{{ url_for('contacts') }}">
-                Связаться
-                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-            </a>
+    {% if current_user.is_authenticated %}
+        <a href="{{ url_for('profile') }}">{{ current_user.name }}</a>
+        <a href="{{ url_for('logout') }}">Выйти</a>
+    {% else %}
+        <a href="{{ url_for('login') }}" class="button button-secondary">Войти</a>
+        <a href="{{ url_for('register') }}" class="button">Регистрация</a>
+    {% endif %}
 
-            <button
-                type="button"
-                class="theme-toggle"
-                id="theme-toggle"
-                aria-label="Включить тёмную тему"
-                title="Переключить тему"
-            >
-                <i class="fa-solid fa-moon" aria-hidden="true"></i>
-            </button>
-        </nav>
+    <a class="button" href="{{ url_for('contacts') }}">
+        Связаться
+        <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+    </a>
+
+    <button
+        type="button"
+        class="theme-toggle"
+        id="theme-toggle"
+        aria-label="Включить тёмную тему"
+        title="Переключить тему"
+    >
+        <i class="fa-solid fa-moon" aria-hidden="true"></i>
+    </button>
+</nav>
 
     </div>
 </header>
@@ -1139,14 +1204,28 @@
             </p>
         </div>
 
-        <nav class="footer-links" aria-label="Дополнительная навигация">
-            <a href="{{ url_for('catalog') }}">Каталог</a>
-            <a href="{{ url_for('guides') }}">Материалы</a>
-            <a href="{{ url_for('about') }}">О проекте</a>
-            <a href="{{ url_for('contacts') }}">Контакты</a>
-        </nav>
+        <div>
+            <nav class="footer-links" aria-label="Дополнительная навигация">
+                <a href="{{ url_for('catalog') }}">Каталог</a>
+                <a href="{{ url_for('guides') }}">Материалы</a>
+                <a href="{{ url_for('about') }}">О проекте</a>
+                <a href="{{ url_for('contacts') }}">Контакты</a>
+            </nav>
 
-        <div>© {{ current_year }} Рядом</div>
+            <div class="footer-links" style="margin-top: 8px;">
+                <a href="https://t.me/+jLwCax3uLc83NmYy" target="_blank" rel="noopener">
+                    <i class="fa-brands fa-telegram" aria-hidden="true"></i> Telegram
+                </a>
+                <a href="https://vk.ru/club244056563" target="_blank" rel="noopener">
+                    <i class="fa-brands fa-vk" aria-hidden="true"></i> VK
+                </a>
+                <a href="mailto:info@ryadom.site">
+                    <i class="fa-solid fa-envelope" aria-hidden="true"></i> info@ryadom.site
+                </a>
+            </div>
+
+            <div style="margin-top: 12px;">© {{ current_year }} Рядом</div>
+        </div>
 
     </div>
 </footer>

@@ -1,88 +1,73 @@
 {% extends "base.html" %}
-
-{% block title %}Услуга — Рядом{% endblock %}
-{% block meta_description %}Информация о составе услуги, стоимости, сроках и вопросах, которые стоит уточнить перед заказом.{% endblock %}
-
+{% block title %}{{ service.title }} — {{ site_name }}{% endblock %}
 {% block content %}
-<section class="container page-hero">
-    <nav class="breadcrumbs" aria-label="Хлебные крошки">
-        <a href="{{ url_for('index') }}">
-            <i class="fa-solid fa-house" aria-hidden="true"></i>
-            Главная
-        </a>
-
-        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
-
-        <a href="{{ url_for('catalog') }}">Каталог</a>
-
-        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
-
-        <span aria-current="page">Услуга</span>
-    </nav>
-
-    <div class="eyebrow">
-        <i class="fa-solid fa-file-lines" aria-hidden="true"></i>
-        Описание услуги
+<div class="container">
+    <div class="page-hero">
+        <p class="eyebrow">Услуга</p>
+        <h1>{{ service.title }}</h1>
+        <p class="lead">{{ service.description }}</p>
     </div>
 
-    <h1>{{ service_title }}</h1>
+    <section class="section">
+        <div class="content-section">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;margin-bottom:20px;">
+                <div>
+                    <p style="margin:0;"><strong style="font-size:24px;">{{ '%.0f' | format(service.price) }} ₽</strong> <span class="muted">/ {{ service.unit }}</span></p>
+                    <p class="small muted" style="margin:4px 0 0;">⭐ {{ service.rating }} · {{ service.reviews_count }} отзывов</p>
+                </div>
+                <form method="post" action="{{ url_for('add_to_cart', slug=service.slug) }}">
+                    <button type="submit" class="button">Добавить в корзину</button>
+                </form>
+            </div>
 
-    <p class="lead">{{ service_description }}</p>
-</section>
+            <div class="notice">
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                <p>Состав услуги, сроки и ограничения уточняет координатор при согласовании заказа.</p>
+            </div>
+        </div>
 
-<section class="container section">
-    <div class="content">
-        <section class="content-section">
-            <h2>
-                <i class="fa-solid fa-list-check" aria-hidden="true"></i>
-                Что входит в услугу
-            </h2>
+        <div class="section-heading" style="margin-top:40px;">
+            <h2>Отзывы</h2>
+        </div>
 
-            <p>
-                Состав зависит от конкретного предложения исполнителя.
-                До оформления заказа запросите полный перечень работ,
-                товаров и дополнительных услуг.
-            </p>
-        </section>
+        {% if reviews %}
+        <div class="checklist-items">
+            {% for r in reviews %}
+            <div class="content-section">
+                <p style="margin:0 0 8px;"><strong>{{ r.name }}</strong> <span class="muted">· {{ r.rating }}★</span></p>
+                <p style="margin:0;">{{ r.comment or "Без комментария" }}</p>
+                <p class="small muted" style="margin:8px 0 0;">{{ r.created_at[:10] }}</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>Отзывов пока нет. Будьте первым!</p>
+        </div>
+        {% endif %}
 
-        <section class="content-section">
-            <h2>
-                <i class="fa-solid fa-wallet" aria-hidden="true"></i>
-                Стоимость и условия
-            </h2>
-
-            <p>{{ service_price }}</p>
-
-            <ul class="check-list">
-                <li>
-                    <i class="fa-solid fa-check" aria-hidden="true"></i>
-                    <span>Уточните итоговую стоимость до оплаты.</span>
-                </li>
-
-                <li>
-                    <i class="fa-solid fa-check" aria-hidden="true"></i>
-                    <span>Проверьте сроки и порядок выполнения.</span>
-                </li>
-
-                <li>
-                    <i class="fa-solid fa-check" aria-hidden="true"></i>
-                    <span>Попросите зафиксировать договорённости письменно.</span>
-                </li>
-            </ul>
-        </section>
-
-        <section class="content-section">
-            <h2>
-                <i class="fa-solid fa-compass" aria-hidden="true"></i>
-                Другие направления
-            </h2>
-
-            <a class="button" href="{{ url_for('catalog') }}">
-                <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
-                Открыть каталог
-                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-            </a>
-        </section>
-    </div>
-</section>
+        {% if current_user.is_authenticated %}
+        <div class="section-heading" style="margin-top:40px;">
+            <h2>Оставить отзыв</h2>
+        </div>
+        <div class="content-section">
+            <form method="post" action="{{ url_for('add_review', service_id=service.id) }}" class="form" style="max-width:100%;">
+                <input type="hidden" name="slug" value="{{ service.slug }}">
+                <label>Оценка (от 1 до 5)
+                    <input type="number" name="rating" min="1" max="5" required>
+                </label>
+                <label>Комментарий
+                    <textarea name="comment" rows="3" placeholder="Поделитесь опытом использования услуги"></textarea>
+                </label>
+                <button type="submit" class="button">Отправить отзыв</button>
+            </form>
+        </div>
+        {% else %}
+        <div class="notice" style="margin-top:24px;">
+            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+            <p><a href="{{ url_for('login') }}">Войдите</a>, чтобы оставить отзыв.</p>
+        </div>
+        {% endif %}
+    </section>
+</div>
 {% endblock %}

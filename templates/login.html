@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Вход — {{ site_name }}{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="page-hero">
+        <p class="eyebrow">Аккаунт</p>
+        <h1>Вход</h1>
+        <p class="lead">Войдите, чтобы оформить заказ или посмотреть его статус.</p>
+    </div>
+
+    <section class="section">
+        <form method="post" class="form">
+            <label>Email
+                <input type="email" name="email" required placeholder="example@mail.ru">
+            </label>
+
+            <label>Пароль
+                <input type="password" name="password" required placeholder="Ваш пароль">
+            </label>
+
+            <div class="button-group">
+                <button type="submit" class="button">Войти</button>
+                <a href="{{ url_for('register') }}" class="button button-secondary">Создать аккаунт</a>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

@@ -1,158 +1,251 @@
 {% extends "base.html" %}
+{% block title %}Каталог услуг — {{ site_name }}{% endblock %}
 
-{% block title %}Каталог ритуальных услуг в Москве — Рядом{% endblock %}
-{% block meta_description %}Каталог направлений ритуальных услуг: организация похорон, транспорт, принадлежности, документы, церемония прощания и поминки.{% endblock %}
+{% block head_extra %}
+<style>
+    /* Двухколоночный layout */
+    .catalog-layout {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 32px;
+        align-items: flex-start;
+    }
+
+    /* Сайдбар */
+    .catalog-sidebar {
+        position: sticky;
+        top: 100px;
+        padding: 24px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--card-background);
+    }
+
+    .catalog-sidebar h3 {
+        margin: 0 0 16px;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .category-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    /* ССЫЛКА КАТЕГОРИИ — основной стиль */
+    .category-list li a {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: 10px 14px;
+        border-radius: 10px;
+        color: var(--text);
+        text-decoration: none;
+        font-size: 14px;
+        transition: background-color .2s ease;
+        gap: 12px;
+    }
+
+    .category-list li a:hover {
+        background: var(--secondary-background);
+    }
+
+    .category-list li a.active {
+        background: var(--forest-700);
+        color: #fff;
+        font-weight: 600;
+    }
+
+    /* СЧЁТЧИК — не разбивается и не сжимается */
+    .category-list li a .count {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 500;
+        white-space: nowrap;
+        flex-shrink: 0;
+        margin-left: 12px;
+        min-width: 24px;
+        text-align: right;
+    }
+
+    .category-list li a.active .count {
+        color: rgba(255,255,255,0.7);
+    }
+
+    .category-list li a i {
+        margin-right: 8px;
+        width: 16px;
+        text-align: center;
+        flex-shrink: 0;
+    }
+
+    /* Основная область */
+    .catalog-main h2 {
+        margin-bottom: 8px;
+    }
+
+    .catalog-main .lead {
+        margin-bottom: 24px;
+    }
+
+    /* Toolbar с сортировкой */
+    .catalog-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--border);
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .catalog-toolbar .results-count {
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .sort-select {
+        padding: 8px 12px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--input-background);
+        color: var(--input-text);
+        font-size: 13px;
+        cursor: pointer;
+    }
+
+    /* Адаптив: планшеты */
+    @media (max-width: 850px) {
+        .catalog-layout {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .catalog-sidebar {
+            position: static;
+        }
+
+        .category-list {
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+    }
+
+    /* Адаптив: смартфоны */
+    @media (max-width: 600px) {
+        .catalog-toolbar {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .sort-select {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
 
 {% block content %}
-<section class="container page-hero">
-    <div class="eyebrow">
-        <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
-        Каталог · Москва
+<div class="container">
+    <div class="page-hero">
+        <p class="eyebrow">Каталог</p>
+        <h1>Услуги и исполнители</h1>
+        <p class="lead">Выберите категорию слева — увидите подходящие предложения с ценами и отзывами.</p>
     </div>
 
-    <h1>Услуги и организационные вопросы</h1>
+    {% set categories = [
+        ('all', 'Все услуги', 'fa-solid fa-layer-group'),
+        ('transport', 'Транспорт', 'fa-solid fa-truck'),
+        ('coffins', 'Гробы и принадлежности', 'fa-solid fa-box'),
+        ('ceremony', 'Церемония', 'fa-solid fa-church'),
+        ('memorial', 'Поминальные услуги', 'fa-solid fa-ribbon'),
+        ('documents', 'Документы', 'fa-solid fa-file-lines'),
+        ('organization', 'Организация под ключ', 'fa-solid fa-clipboard-list')
+    ] %}
 
-    <p class="lead">
-        Разбирайтесь в доступных вариантах постепенно.
-        Здесь собраны основные направления услуг и полезная информация
-        для сравнения предложений.
-    </p>
+    {% set current_cat = request.args.get('category', 'all') %}
+    {% set current_sort = request.args.get('sort', 'rating') %}
 
-    <form class="search-form" action="{{ url_for('search') }}" method="get" role="search">
-        <input
-            type="search"
-            name="q"
-            placeholder="Например, транспорт или документы"
-            aria-label="Поиск по каталогу"
-            required
-        >
+    <div class="catalog-layout">
+        <!-- САЙДБАР С КАТЕГОРИЯМИ -->
+        <aside class="catalog-sidebar">
+            <h3>Категории</h3>
+            <ul class="category-list">
+                {% for cat_slug, cat_name, cat_icon in categories %}
+                    {% if cat_slug == 'all' %}
+                        {% set count = all_services|length %}
+                    {% else %}
+                        {% set count = all_services|selectattr('category','equalto',cat_slug)|list|length %}
+                    {% endif %}
+                    <li>
+                        <a href="{{ url_for('catalog', category=cat_slug, sort=current_sort) }}"
+                           class="{% if current_cat == cat_slug %}active{% endif %}">
+                            <span><i class="{{ cat_icon }}" aria-hidden="true"></i>{{ cat_name }}</span>
+                            <span class="count">{{ count }}</span>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </aside>
 
-        <button class="button" type="submit">
-            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-            Найти
-        </button>
-    </form>
-</section>
+        <!-- ОСНОВНАЯ ОБЛАСТЬ -->
+        <main class="catalog-main">
+            {% if current_cat == 'all' %}
+                <h2>Все услуги</h2>
+                <p class="lead">Полный каталог доступных предложений.</p>
+                {% set filtered = services %}
+            {% else %}
+                {% set cat_info = {
+                    'transport': ('Транспорт', 'Катафалки, автобусы и сопровождение кортежа'),
+                    'coffins': ('Гробы и принадлежности', 'Гробы, урны, постель, кресты и ленты'),
+                    'ceremony': ('Церемония', 'Зал прощания, отпевание, музыка и флористика'),
+                    'memorial': ('Поминальные услуги', 'Обеды, памятники, венки и свечи'),
+                    'documents': ('Документы', 'Свидетельства, разрешения и сопровождение'),
+                    'organization': ('Организация под ключ', 'Полный пакет услуг с координатором')
+                } %}
+                {% set name, desc = cat_info[current_cat] %}
+                <h2>{{ name }}</h2>
+                <p class="lead">{{ desc }}</p>
+                {% set filtered = services %}
+            {% endif %}
 
-<section class="container section">
-    <div class="section-heading">
-        <h2>Выберите направление</h2>
-        <p>
-            Уточняйте состав услуг, сроки и итоговую стоимость до оформления заказа.
-        </p>
+            <!-- ПАНЕЛЬ ИНСТРУМЕНТОВ -->
+            <div class="catalog-toolbar">
+                <span class="results-count">Найдено: {{ filtered|length }} {{ 'позиция' if filtered|length == 1 else 'позиции' if filtered|length < 5 else 'позиций' }}</span>
+                <select class="sort-select" onchange="window.location.href=this.value">
+                    <option value="{{ url_for('catalog', category=current_cat, sort='rating') }}" {% if current_sort == 'rating' %}selected{% endif %}>По рейтингу</option>
+                    <option value="{{ url_for('catalog', category=current_cat, sort='price_asc') }}" {% if current_sort == 'price_asc' %}selected{% endif %}>Сначала дешёвые</option>
+                    <option value="{{ url_for('catalog', category=current_cat, sort='price_desc') }}" {% if current_sort == 'price_desc' %}selected{% endif %}>Сначала дорогие</option>
+                </select>
+            </div>
+
+            <!-- СЕТКА ТОВАРОВ -->
+            {% if filtered %}
+            <div class="grid">
+                {% for s in filtered %}
+                <div class="card">
+                    <h3><a href="{{ url_for('service_detail', slug=s.slug) }}">{{ s.title }}</a></h3>
+                    <p>{{ s.description }}</p>
+                    <p><strong>{{ '%.0f' | format(s.price) }} ₽</strong> <span class="muted">/ {{ s.unit }}</span></p>
+                    <p class="small muted">⭐ {{ s.rating }} · {{ s.reviews_count }} отзывов</p>
+                    <form method="post" action="{{ url_for('add_to_cart', slug=s.slug) }}">
+                        <button type="submit" class="button button-secondary" style="width:100%;">В корзину</button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p>В этой категории пока нет услуг.</p>
+            </div>
+            {% endif %}
+        </main>
     </div>
-
-    <div class="grid">
-        <article class="card">
-            <div class="card-icon" aria-hidden="true">
-                <i class="fa-solid fa-hands-holding-circle"></i>
-            </div>
-
-            <h3>Организация похорон</h3>
-
-            <p>
-                Последовательность действий, координация и организационные вопросы.
-            </p>
-
-            <a class="card-link" href="{{ url_for('category', slug='organization') }}">
-                Подробнее
-                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-            </a>
-        </article>
-
-        <article class="card">
-            <div class="card-icon" aria-hidden="true">
-                <i class="fa-solid fa-truck"></i>
-            </div>
-
-            <h3>Ритуальный транспорт</h3>
-
-            <p>
-                Маршрут, время подачи и условия перевозки.
-            </p>
-
-            <a class="card-link" href="{{ url_for('category', slug='transport') }}">
-                Подробнее
-                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-            </a>
-        </article>
-
-        <article class="card">
-            <div class="card-icon" aria-hidden="true">
-                <i class="fa-solid fa-box"></i>
-            </div>
-
-            <h3>Гробы и принадлежности</h3>
-
-            <p>
-                Материалы, комплектация и возможные дополнительные расходы.
-            </p>
-
-            <a class="card-link" href="{{ url_for('category', slug='coffins') }}">
-                Подробнее
-                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-            </a>
-        </article>
-
-        <article class="card">
-            <div class="card-icon" aria-hidden="true">
-                <i class="fa-solid fa-dove"></i>
-            </div>
-
-            <h3>Церемония прощания</h3>
-
-            <p>
-                Подготовка церемонии и согласование её основных деталей.
-            </p>
-
-            <a class="card-link" href="{{ url_for('category', slug='ceremony') }}">
-                Подробнее
-                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-            </a>
-        </article>
-
-        <article class="card">
-            <div class="card-icon" aria-hidden="true">
-                <i class="fa-solid fa-file-lines"></i>
-            </div>
-
-            <h3>Документы</h3>
-
-            <p>
-                Организационные шаги и вопросы для уточнения в официальных учреждениях.
-            </p>
-
-            <a class="card-link" href="{{ url_for('category', slug='documents') }}">
-                Подробнее
-                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-            </a>
-        </article>
-
-        <article class="card">
-            <div class="card-icon" aria-hidden="true">
-                <i class="fa-solid fa-monument"></i>
-            </div>
-
-            <h3>Поминки и память</h3>
-
-            <p>
-                Поминальные встречи и памятные услуги.
-            </p>
-
-            <a class="card-link" href="{{ url_for('category', slug='memorial') }}">
-                Подробнее
-                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-            </a>
-        </article>
-    </div>
-
-    <div class="notice" style="margin-top: 28px;">
-        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-
-        <p>
-            Каталог находится в разработке. Карточки описывают направления услуг,
-            а не подтверждённые предложения конкретных исполнителей.
-        </p>
-    </div>
-</section>
+</div>
 {% endblock %}

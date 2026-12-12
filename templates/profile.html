@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Личный кабинет — {{ site_name }}{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="page-hero">
+        <p class="eyebrow">Кабинет</p>
+        <h1>Здравствуйте, {{ current_user.name }}</h1>
+        <p class="lead">Тип аккаунта: <strong>{{ 'Партнёр' if current_user.role == 'partner' else 'Семья' }}</strong></p>
+    </div>
+
+    <section class="section">
+        <div class="button-group" style="margin-bottom:32px;">
+            <a href="{{ url_for('catalog') }}" class="button button-secondary">В каталог</a>
+            <a href="{{ url_for('cart') }}" class="button button-secondary">Корзина</a>
+            <a href="{{ url_for('logout') }}" class="button">Выйти</a>
+        </div>
+
+        <div class="section-heading">
+            <h2>Мои заказы</h2>
+            <p>История оформленных заказов и их статусы.</p>
+        </div>
+
+        {% if orders %}
+        <div class="content-section" style="padding:0;overflow:hidden;">
+            <table style="width:100%;border-collapse:collapse;">
+                <thead>
+                    <tr style="border-bottom:1px solid var(--border);">
+                        <th style="text-align:left;padding:16px;">№</th>
+                        <th style="text-align:left;padding:16px;">Дата</th>
+                        <th style="text-align:right;padding:16px;">Сумма</th>
+                        <th style="text-align:left;padding:16px;">Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for o in orders %}
+                    <tr style="border-bottom:1px solid var(--border);">
+                        <td style="padding:16px;"><strong>#{{ o.id }}</strong></td>
+                        <td style="padding:16px;">{{ o.created_at[:10] }}</td>
+                        <td style="text-align:right;padding:16px;"><strong>{{ '%.0f' | format(o.total) }} ₽</strong></td>
+                        <td style="padding:16px;">
+                            <span class="small" style="background:var(--sage-100);padding:4px 10px;border-radius:10px;">{{ o.status }}</span>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>Заказов пока нет. <a href="{{ url_for('catalog') }}">Перейти в каталог</a>.</p>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

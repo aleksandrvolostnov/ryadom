@@ -1,457 +1,656 @@
-
 import os
+import sqlite3
 from datetime import datetime, timezone
 
 from dotenv import load_dotenv
 from flask import (
-    Flask,
-    abort,
-    flash,
-    jsonify,
-    make_response,
-    redirect,
-    render_template,
-    request,
-    url_for,
+    Flask, abort, flash, jsonify, make_response, redirect,
+    render_template, request, session, url_for
 )
+from flask_login import (
+    LoginManager, UserMixin, current_user, login_required,
+    login_user, logout_user
+)
+from werkzeug.security import check_password_hash, generate_password_hash
 
 load_dotenv()
 
-
 # ============================================================
-# CONFIGURATION
+# APP CONFIG
 # ============================================================
-
 app = Flask(__name__, static_folder="public", static_url_path="")
 
-secret_key = os.getenv("SECRET_KEY")
-
-# На Vercel SECRET_KEY должен быть задан в Environment Variables.
-if not secret_key and os.getenv("VERCEL"):
-    raise RuntimeError(
-        "SECRET_KEY is not configured. "
-        "Add a secure SECRET_KEY in Vercel Environment Variables."
-    )
-
-app.config["SECRET_KEY"] = secret_key or "dev-only-change-me"
+app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "dev-only-change-me")
 app.config["SITE_NAME"] = os.getenv("SITE_NAME", "Рядом")
 app.config["SITE_CITY"] = os.getenv("SITE_CITY", "Москва")
-app.config["SITE_URL"] = os.getenv(
-    "SITE_URL",
-    "http://127.0.0.1:5000",
-).strip().rstrip("/")
+app.config["SITE_URL"] = os.getenv("SITE_URL", "http://127.0.0.1:5000").rstrip("/")
+app.config["DATABASE"] = os.path.join(app.root_path, "ryadom.db")
+app.config["YA_METRICA_ID"] = os.getenv("YA_METRICA_ID", "")
 
-# Убираем завершающий слеш из URL и не допускаем пустого значения.
-if not app.config["SITE_URL"]:
-    app.config["SITE_URL"] = "http://127.0.0.1:5000"
+# ============================================================
+# LOGIN MANAGER
+# ============================================================
+login_manager = LoginManager(app)
+login_manager.login_view = "login"
+login_manager.login_message = "Войдите, чтобы продолжить"
+login_manager.login_message_category = "info"
+
+# ============================================================
+# DATABASE HELPERS
+# ============================================================
+def get_db():
+    conn = sqlite3.connect(app.config["DATABASE"])
+    conn.row_factory = sqlite3.Row
+    return conn
 
 
+def init_db():
+    conn = get_db()
+    conn.executescript("""
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            email TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL,
+            name TEXT NOT NULL,
+            phone TEXT,
+            role TEXT NOT NULL DEFAULT 'family',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+
+        CREATE TABLE IF NOT EXISTS services (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            slug TEXT UNIQUE NOT NULL,
+            category TEXT NOT NULL,
+            title TEXT NOT NULL,
+            description TEXT,
+            price REAL NOT NULL DEFAULT 0,
+            unit TEXT DEFAULT 'усл.',
+            rating REAL DEFAULT 0,
+            reviews_count INTEGER DEFAULT 0,
+            active INTEGER DEFAULT 1
+        );
+
+        CREATE TABLE IF NOT EXISTS reviews (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            service_id INTEGER NOT NULL,
+            user_id INTEGER NOT NULL,
+            rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5),
+            comment TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY(service_id) REFERENCES services(id),
+            FOREIGN KEY(user_id) REFERENCES users(id)
+        );
+
+        CREATE TABLE IF NOT EXISTS orders (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            total REAL NOT NULL,
+            status TEXT DEFAULT 'new',
+            comment TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY(user_id) REFERENCES users(id)
+        );
+
+        CREATE TABLE IF NOT EXISTS order_items (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            order_id INTEGER NOT NULL,
+            service_id INTEGER NOT NULL,
+            quantity INTEGER DEFAULT 1,
+            price REAL NOT NULL,
+            FOREIGN KEY(order_id) REFERENCES orders(id),
+            FOREIGN KEY(service_id) REFERENCES services(id)
+        );
+
+        CREATE TABLE IF NOT EXISTS consultations (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT, phone TEXT, message TEXT,
+            consent INTEGER DEFAULT 0,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+
+        CREATE TABLE IF NOT EXISTS ai_messages (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER,
+            question TEXT NOT NULL,
+            answer TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+    """)
+    conn.commit()
+
+    # Сид каталога (если пусто)
+    if conn.execute("SELECT COUNT(*) FROM services").fetchone()[0] == 0:
+        seed_data = [
+            # === ТРАНСПОРТ (10) ===
+            ("transport-hearse", "transport", "Катафалк Mercedes-Benz", "Перевозка гроба, до 50 км, кондиционер", 15000,
+             "рейс", 4.8, 24),
+            ("transport-hearse-ford", "transport", "Катафалк Ford Transit", "Вместительный, до 70 км", 13000, "рейс",
+             4.6, 18),
+            ("transport-bus-30", "transport", "Автобус для провожающих (30 мест)", "Кондиционер, микрофон", 12000,
+             "рейс", 4.5, 22),
+            ("transport-bus-50", "transport", "Автобус для провожающих (50 мест)", "Туристический класс", 18000, "рейс",
+             4.7, 15),
+            ("transport-car-family", "transport", "Легковой автомобиль для семьи", "Сопровождение кортежа", 8000,
+             "рейс", 4.4, 30),
+            ("transport-hearse-premium", "transport", "Катафалк премиум Cadillac", "Представительский класс", 35000,
+             "рейс", 4.9, 9),
+            ("transport-minibus", "transport", "Микроавтобус (8 мест)", "Для близких родственников", 9000, "рейс", 4.3,
+             12),
+            ("transport-cargo", "transport", "Грузовой транспорт", "Перевозка венков, атрибутики", 7000, "рейс", 4.2,
+             8),
+            ("transport-hearse-long", "transport", "Катафалк межгород", "До 300 км, сопровождение", 45000, "рейс", 4.8,
+             6),
+            ("transport-combo", "transport", "Комплект: катафалк + автобус", "Скидка на комплект", 24000, "рейс", 4.7,
+             14),
+
+            # === ГРОБЫ И ПРИНАДЛЕЖНОСТИ (10) ===
+            ("coffin-wood", "coffins", "Гроб деревянный классика", "Сосна, внутренняя отделка", 25000, "шт.", 4.7, 31),
+            ("coffin-premium", "coffins", "Гроб премиум дуб", "Дуб, резьба, атлас", 85000, "шт.", 4.9, 12),
+            ("coffin-lacquered", "coffins", "Гроб лакированный", "Полированное дерево", 45000, "шт.", 4.6, 19),
+            ("coffin-textile", "coffins", "Гроб тканевый", "Обивка бархат, эконом-вариант", 18000, "шт.", 4.3, 27),
+            ("coffin-child", "coffins", "Гроб детский", "Светлые тона, уменьшенный размер", 22000, "шт.", 4.8, 5),
+            ("coffin-urn", "coffins", "Урна для праха", "Керамика, мрамор, металл", 8000, "шт.", 4.5, 16),
+            ("coffin-pillow", "coffins", "Постель в гроб", "Атлас, кружево", 3500, "шт.", 4.4, 40),
+            ("coffin-cross", "coffins", "Крест на гроб", "Дерево, металл", 2000, "шт.", 4.6, 25),
+            ("coffin-ribbon", "coffins", "Ленты и траурные атрибуты", "Комплект лент", 1500, "шт.", 4.2, 33),
+            ("coffin-fullset", "coffins", "Полный комплект принадлежностей", "Постель, крест, ленты, подушка", 7000,
+             "шт.", 4.7, 21),
+
+            # === ЦЕРЕМОНИЯ (10) ===
+            ("ceremony-hall", "ceremony", "Зал прощания (2 часа)", "До 50 человек, музыка", 18000, "усл.", 4.6, 22),
+            ("ceremony-hall-premium", "ceremony", "Зал прощания премиум", "До 100 человек, живой звук", 45000, "усл.",
+             4.8, 11),
+            ("ceremony-priest", "ceremony", "Отпевание (православное)", "Священник, хор", 12000, "усл.", 4.9, 28),
+            ("ceremony-priest-other", "ceremony", "Отпевание (другая конфессия)", "По согласованию", 15000, "усл.", 4.7,
+             7),
+            ("ceremony-music", "ceremony", "Музыкальное сопровождение", "Живая музыка или запись", 8000, "усл.", 4.5,
+             14),
+            ("ceremony-flowers", "ceremony", "Траурная флористика", "Венки, корзины, композиции", 10000, "усл.", 4.6,
+             35),
+            ("ceremony-photo", "ceremony", "Фото- и видеосъёмка церемонии", "Профессиональный оператор", 15000, "усл.",
+             4.4, 9),
+            ("ceremony-announcement", "ceremony", "Некролог и объявления", "Публикация в СМИ", 5000, "усл.", 4.3, 12),
+            ("ceremony-graveside", "ceremony", "Церемония у могилы", "Организация захоронения", 20000, "усл.", 4.7, 18),
+            ("ceremony-full", "ceremony", "Полная организация церемонии", "Зал + отпевание + музыка", 55000, "усл.",
+             4.8, 16),
+
+            # === ПОМИНАЛЬНЫЕ УСЛУГИ (10) ===
+            ("memorial-lunch-30", "memorial", "Поминальный обед (30 персон)", "Кафе, базовое меню", 45000, "усл.", 4.4,
+             15),
+            ("memorial-lunch-50", "memorial", "Поминальный обед (50 персон)", "Ресторан, расширенное меню", 80000,
+             "усл.", 4.5, 10),
+            ("memorial-lunch-100", "memorial", "Поминальный обед (100 персон)", "Банкетный зал", 150000, "усл.", 4.6,
+             6),
+            ("memorial-catering", "memorial", "Кейтеринг на поминки", "Выездное обслуживание", 60000, "усл.", 4.3, 8),
+            ("memorial-40days", "memorial", "Организация 40 дней", "Поминальная встреча", 35000, "усл.", 4.5, 11),
+            ("memorial-year", "memorial", "Годовая поминальная встреча", "Организация и меню", 40000, "усл.", 4.4, 7),
+            ("memorial-monument", "memorial", "Памятник стандартный", "Гранит, установка", 55000, "шт.", 4.7, 20),
+            ("memorial-monument-premium", "memorial", "Памятник премиум", "Мрамор, индивидуальная работа", 150000,
+             "шт.", 4.9, 5),
+            ("memorial-wreath", "memorial", "Траурный венок", "Живые цветы, лента", 4000, "шт.", 4.5, 42),
+            ("memorial-candles", "memorial", "Поминальные свечи и атрибуты", "Набор для поминовения", 2500, "шт.", 4.3,
+             29),
+
+            # === ДОКУМЕНТЫ (10) ===
+            ("doc-death-cert", "documents", "Получение свидетельства о смерти", "Сопровождение в ЗАГС", 5000, "усл.",
+             4.9, 40),
+            ("doc-medical", "documents", "Медицинское свидетельство", "Получение в медучреждении", 4000, "усл.", 4.8,
+             35),
+            ("doc-burial-permit", "documents", "Разрешение на захоронение", "Оформление документов", 6000, "усл.", 4.7,
+             22),
+            ("doc-cremation", "documents", "Документы для кремации", "Полный пакет", 8000, "усл.", 4.6, 14),
+            ("doc-transport-permit", "documents", "Разрешение на перевозку", "Межгород, международное", 10000, "усл.",
+             4.5, 9),
+            ("doc-grave-docs", "documents", "Документы на место захоронения", "Оформление участка", 7000, "усл.", 4.6,
+             18),
+            ("doc-pension", "documents", "Оформление пенсии по потере", "Помощь с документами", 5000, "усл.", 4.7, 26),
+            ("doc-inheritance", "documents", "Консультация по наследству", "Первичная консультация", 3000, "усл.", 4.4,
+             15),
+            ("doc-insurance", "documents", "Страховые выплаты", "Помощь в получении", 6000, "усл.", 4.5, 11),
+            ("doc-full-package", "documents", "Полный пакет документов", "Все документы под ключ", 25000, "усл.", 4.8,
+             33),
+
+            # === ОРГАНИЗАЦИЯ ПОД КЛЮЧ (10) ===
+            ("org-full", "organization", "Организация под ключ (базовый)", "Все работы + координатор", 120000, "усл.",
+             4.8, 56),
+            ("org-full-premium", "organization", "Организация под ключ (премиум)", "Расширенный пакет", 250000, "усл.",
+             4.9, 23),
+            ("org-economy", "organization", "Эконом-организация", "Минимальный набор услуг", 75000, "усл.", 4.5, 41),
+            ("org-cremation", "organization", "Кремация под ключ", "Все документы и церемония", 95000, "усл.", 4.7, 19),
+            ("org-intercity", "organization", "Межгород под ключ", "Транспортировка + организация", 180000, "усл.", 4.6,
+             8),
+            ("org-international", "organization", "Международная перевозка", "Груз 200, документы", 350000, "усл.", 4.8,
+             4),
+            ("org-urgent", "organization", "Срочная организация (24 часа)", "Ускоренный порядок", 160000, "усл.", 4.7,
+             12),
+            ("org-coordinator", "organization", "Только координатор", "Сопровождение без услуг", 30000, "усл.", 4.9,
+             47),
+            ("org-consultation", "organization", "Консультация по организации", "Первичная встреча", 0, "усл.", 4.8,
+             68),
+            ("org-custom", "organization", "Индивидуальный пакет", "Составляется под семью", 100000, "усл.", 4.7, 15),
+        ]
+        # Сид тестовых пользователей (если пусто)
+        if conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
+            from werkzeug.security import generate_password_hash
+            conn.executemany(
+                "INSERT INTO users (email, password_hash, name, phone, role) VALUES (?,?,?,?,?)",
+                [
+                    ("family@test.ru", generate_password_hash("123456"), "Тестовая семья", "+79001234567", "family"),
+                    ("partner@test.ru", generate_password_hash("123456"), "Тестовый партнёр", "+79007654321",
+                     "partner"),
+                ]
+            )
+            conn.commit()
+        conn.executemany(
+            "INSERT INTO services (slug, category, title, description, price, unit, rating, reviews_count) "
+            "VALUES (?,?,?,?,?,?,?,?)",
+            seed_data
+        )
+        conn.commit()
+    conn.close()
+
+
+# ============================================================
+# USER MODEL
+# ============================================================
+class User(UserMixin):
+    def __init__(self, id, email, name, role):
+        self.id = id
+        self.email = email
+        self.name = name
+        self.role = role
+
+
+@login_manager.user_loader
+def load_user(user_id):
+    conn = get_db()
+    row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+    conn.close()
+    if row:
+        return User(row["id"], row["email"], row["name"], row["role"])
+    return None
+
+
+# ============================================================
+# LEGACY DATA: CATEGORIES & ARTICLES (для старых шаблонов)
+# ============================================================
+CATEGORIES = {
+    "organization": {
+        "title": "Организация похорон",
+        "description": "Информация об основных организационных шагах, подготовке и вопросах к исполнителям.",
+    },
+    "transport": {
+        "title": "Ритуальный транспорт",
+        "description": "Что уточнить о маршруте, времени подачи, условиях перевозки и стоимости.",
+    },
+    "coffins": {
+        "title": "Гробы и принадлежности",
+        "description": "Как сравнивать комплектацию, материалы, товары и их стоимость.",
+    },
+    "ceremony": {
+        "title": "Организация церемонии прощания",
+        "description": "Информация о подготовке церемонии и согласовании её основных деталей.",
+    },
+    "documents": {
+        "title": "Документы и оформление",
+        "description": "Справочная информация о документах и организационных вопросах.",
+    },
+    "memorial": {
+        "title": "Поминки и памятные услуги",
+        "description": "Информация о поминальных встречах и памятных услугах.",
+    },
+}
+
+ARTICLES = {
+    "first-steps": {
+        "title": "Что делать в первую очередь",
+        "description": "Последовательность основных организационных действий и подготовка к дальнейшим шагам.",
+        "sections": [
+            {"heading": "Уточните обстоятельства", "text": "Порядок действий зависит от конкретной ситуации. Уточните необходимые шаги у соответствующих официальных служб."},
+            {"heading": "Составьте список задач", "text": "Запишите ближайшие действия, необходимые документы, контакты и сроки, которые нужно уточнить."},
+            {"heading": "Сравнивайте предложения", "text": "До оформления заказа уточните состав услуг, сроки выполнения, итоговую стоимость и возможные дополнительные расходы."},
+        ],
+    },
+    "service-costs": {
+        "title": "Как сравнивать стоимость услуг",
+        "description": "Как оценивать предложения, сравнивать состав услуг и уточнять дополнительные расходы.",
+        "sections": [
+            {"heading": "Запрашивайте полный расчёт", "text": "Уточните стоимость каждой услуги, товара и возможных дополнительных расходов."},
+            {"heading": "Сравнивайте одинаковый состав", "text": "Сравнение корректно, если вы понимаете, какие услуги и товары входят в каждое предложение."},
+            {"heading": "Проверяйте условия", "text": "До оплаты уточните сроки, порядок оплаты, условия изменения заказа и подтверждение договорённостей."},
+        ],
+    },
+    "documents-guide": {
+        "title": "Документы и оформление",
+        "description": "Как уточнить требования к документам и подготовиться к оформлению.",
+        "sections": [
+            {"heading": "Проверьте официальные требования", "text": "Перечень документов зависит от обстоятельств. Уточняйте актуальные требования в соответствующем учреждении."},
+            {"heading": "Подготовьте вопросы", "text": "Узнайте, нужны ли оригиналы, копии, заявления или дополнительные сведения."},
+            {"heading": "Обращайтесь с документами осторожно", "text": "Не передавайте персональные сведения неизвестным лицам без ясного основания и понимания цели обработки."},
+        ],
+    },
+}
+
+
+# ============================================================
+# CONTEXT & HEADERS
+# ============================================================
 @app.context_processor
-def inject_global_variables():
-    """Общие переменные для Jinja-шаблонов."""
+def inject_globals():
+    cart = session.get("cart", {})
+    cart_count = sum(cart.values())
     return {
         "current_year": datetime.now().year,
         "site_name": app.config["SITE_NAME"],
         "site_city": app.config["SITE_CITY"],
         "site_url": app.config["SITE_URL"],
+        "ya_metrica_id": app.config["YA_METRICA_ID"],
+        "cart_count": cart_count,
     }
 
 
 @app.after_request
-def add_response_headers(response):
-    """Дополнительные HTTP-заголовки."""
-
-    # Поисковым роботам не нужно индексировать результаты внутреннего поиска.
+def add_headers(response):
     if request.endpoint == "search":
         response.headers["X-Robots-Tag"] = "noindex, follow"
-
-    # Не позволяем кешировать постоянные редиректы во время настройки SEO.
     if response.status_code in (301, 308):
         response.headers["Cache-Control"] = "no-cache"
-
     return response
 
 
 # ============================================================
-# DEMO DATA: CATEGORIES
+# AUTH ROUTES
 # ============================================================
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "").strip()
+        name = request.form.get("name", "").strip()
+        phone = request.form.get("phone", "").strip()
+        role = request.form.get("role", "family")
+        if role not in ("family", "partner"):
+            role = "family"
 
-CATEGORIES = {
-    "organization": {
-        "title": "Организация похорон",
-        "description": (
-            "Информация об основных организационных шагах, "
-            "подготовке и вопросах к исполнителям."
-        ),
-    },
-    "transport": {
-        "title": "Ритуальный транспорт",
-        "description": (
-            "Что уточнить о маршруте, времени подачи, "
-            "условиях перевозки и стоимости."
-        ),
-    },
-    "coffins": {
-        "title": "Гробы и принадлежности",
-        "description": (
-            "Как сравнивать комплектацию, материалы, "
-            "товары и их стоимость."
-        ),
-    },
-    "ceremony": {
-        "title": "Организация церемонии прощания",
-        "description": (
-            "Информация о подготовке церемонии "
-            "и согласовании её основных деталей."
-        ),
-    },
-    "documents": {
-        "title": "Документы и оформление",
-        "description": (
-            "Справочная информация о документах "
-            "и организационных вопросах."
-        ),
-    },
-    "memorial": {
-        "title": "Поминки и памятные услуги",
-        "description": (
-            "Информация о поминальных встречах "
-            "и памятных услугах."
-        ),
-    },
-}
+        if not email or not password or not name:
+            flash("Заполните обязательные поля", "error")
+            return redirect(url_for("register"))
+
+        conn = get_db()
+        exists = conn.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone()
+        if exists:
+            conn.close()
+            flash("Пользователь с таким email уже существует", "error")
+            return redirect(url_for("register"))
+
+        conn.execute(
+            "INSERT INTO users (email, password_hash, name, phone, role) VALUES (?,?,?,?,?)",
+            (email, generate_password_hash(password), name, phone, role)
+        )
+        conn.commit()
+        conn.close()
+
+        flash("Регистрация прошла успешно. Войдите в аккаунт.", "info")
+        return redirect(url_for("login"))
+
+    return render_template("register.html")
 
 
-# ============================================================
-# DEMO DATA: SERVICES
-# ============================================================
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "").strip()
+        conn = get_db()
+        user = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+        conn.close()
 
-SERVICES = {
-    "organization-consultation": {
-        "title": "Консультация по организации похорон",
-        "description": (
-            "Информация об организационных шагах "
-            "и вопросах к исполнителям."
-        ),
-        "price": "Стоимость уточняется у исполнителя.",
-        "category": "organization",
-    },
-    "funeral-transport": {
-        "title": "Ритуальный транспорт",
-        "description": (
-            "Информация о маршруте, времени подачи "
-            "и условиях перевозки."
-        ),
-        "price": "Стоимость зависит от маршрута и условий.",
-        "category": "transport",
-    },
-    "coffin-selection": {
-        "title": "Подбор гроба и принадлежностей",
-        "description": (
-            "Информация о материалах, комплектации "
-            "и выборе товаров."
-        ),
-        "price": "Стоимость зависит от выбранного комплекта.",
-        "category": "coffins",
-    },
-    "farewell-ceremony": {
-        "title": "Подготовка церемонии прощания",
-        "description": (
-            "Информация о подготовке "
-            "и согласовании церемонии."
-        ),
-        "price": "Стоимость зависит от формата церемонии.",
-        "category": "ceremony",
-    },
-    "documents-check": {
-        "title": "Документы и организационные шаги",
-        "description": (
-            "Справочная информация о документах "
-            "и порядке оформления."
-        ),
-        "price": "Информационный материал.",
-        "category": "documents",
-    },
-    "memorial-services": {
-        "title": "Поминки и памятные услуги",
-        "description": (
-            "Информация о поминальных встречах "
-            "и памятных услугах."
-        ),
-        "price": "Стоимость зависит от выбранного формата.",
-        "category": "memorial",
-    },
-}
+        if user and check_password_hash(user["password_hash"], password):
+            login_user(User(user["id"], user["email"], user["name"], user["role"]))
+            flash(f"Добро пожаловать, {user['name']}!", "info")
+            return redirect(url_for("index"))
+        flash("Неверный email или пароль", "error")
+    return render_template("login.html")
+
+
+@app.route("/logout")
+@login_required
+def logout():
+    logout_user()
+    flash("Вы вышли из аккаунта", "info")
+    return redirect(url_for("index"))
+
+
+@app.route("/profile")
+@login_required
+def profile():
+    conn = get_db()
+    orders = conn.execute(
+        "SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC",
+        (current_user.id,)
+    ).fetchall()
+    conn.close()
+    return render_template("profile.html", orders=orders)
 
 
 # ============================================================
-# DEMO DATA: GUIDES
+# CATALOG WITH PRICES & RATINGS
 # ============================================================
-
-ARTICLES = {
-    "first-steps": {
-        "title": "Что делать в первую очередь",
-        "description": (
-            "Последовательность основных организационных действий "
-            "и подготовка к дальнейшим шагам."
-        ),
-        "sections": [
-            {
-                "heading": "Уточните обстоятельства",
-                "text": (
-                    "Порядок действий зависит от конкретной ситуации. "
-                    "Уточните необходимые шаги у соответствующих "
-                    "официальных служб."
-                ),
-            },
-            {
-                "heading": "Составьте список задач",
-                "text": (
-                    "Запишите ближайшие действия, необходимые документы, "
-                    "контакты и сроки, которые нужно уточнить."
-                ),
-            },
-            {
-                "heading": "Сравнивайте предложения",
-                "text": (
-                    "До оформления заказа уточните состав услуг, "
-                    "сроки выполнения, итоговую стоимость "
-                    "и возможные дополнительные расходы."
-                ),
-            },
-        ],
-    },
-    "service-costs": {
-        "title": "Как сравнивать стоимость услуг",
-        "description": (
-            "Как оценивать предложения, сравнивать состав услуг "
-            "и уточнять дополнительные расходы."
-        ),
-        "sections": [
-            {
-                "heading": "Запрашивайте полный расчёт",
-                "text": (
-                    "Уточните стоимость каждой услуги, товара "
-                    "и возможных дополнительных расходов."
-                ),
-            },
-            {
-                "heading": "Сравнивайте одинаковый состав",
-                "text": (
-                    "Сравнение корректно, если вы понимаете, "
-                    "какие услуги и товары входят в каждое предложение."
-                ),
-            },
-            {
-                "heading": "Проверяйте условия",
-                "text": (
-                    "До оплаты уточните сроки, порядок оплаты, "
-                    "условия изменения заказа и подтверждение договорённостей."
-                ),
-            },
-        ],
-    },
-    "documents-guide": {
-        "title": "Документы и оформление",
-        "description": (
-            "Как уточнить требования к документам "
-            "и подготовиться к оформлению."
-        ),
-        "sections": [
-            {
-                "heading": "Проверьте официальные требования",
-                "text": (
-                    "Перечень документов зависит от обстоятельств. "
-                    "Уточняйте актуальные требования "
-                    "в соответствующем учреждении."
-                ),
-            },
-            {
-                "heading": "Подготовьте вопросы",
-                "text": (
-                    "Узнайте, нужны ли оригиналы, копии, заявления "
-                    "или дополнительные сведения."
-                ),
-            },
-            {
-                "heading": "Обращайтесь с документами осторожно",
-                "text": (
-                    "Не передавайте персональные сведения неизвестным лицам "
-                    "без ясного основания и понимания цели обработки."
-                ),
-            },
-        ],
-    },
-}
-
-
-# ============================================================
-# HOME
-# ============================================================
-
-@app.route("/", methods=["GET"])
-def index():
-    return render_template("index.html")
-
-
-# ============================================================
-# CATALOG
-# Canonical URL: /catalog
-# ============================================================
-
-@app.route("/catalog", methods=["GET"])
+@app.route("/catalog")
 def catalog():
+    category = request.args.get("category", "all")
+    sort = request.args.get("sort", "rating")
+
+    conn = get_db()
+
+    # ВСЕ услуги (для счётчиков в сайдбаре)
+    all_services = conn.execute("SELECT * FROM services WHERE active = 1").fetchall()
+
+    # Отфильтрованные (для отображения)
+    if category and category != "all":
+        query = "SELECT * FROM services WHERE category = ? AND active = 1"
+        params = (category,)
+    else:
+        query = "SELECT * FROM services WHERE active = 1"
+        params = ()
+
+    # Сортировка
+    if sort == "price_asc":
+        query += " ORDER BY price ASC"
+    elif sort == "price_desc":
+        query += " ORDER BY price DESC"
+    else:
+        query += " ORDER BY rating DESC"
+
+    services = conn.execute(query, params).fetchall()
+    conn.close()
+
     return render_template(
         "catalog.html",
-        categories=CATEGORIES,
-        services=SERVICES,
+        services=services,
+        all_services=all_services,
+        current_category=category
     )
 
-
-@app.route("/services", methods=["GET"])
-def services_redirect():
-    return redirect(url_for("catalog"), code=301)
-
-
-# ============================================================
-# CATEGORY DETAIL
-# ============================================================
-
-@app.route("/category/<slug>", methods=["GET"])
-def category(slug):
-    item = CATEGORIES.get(slug)
-
-    if item is None:
-        abort(404)
-
-    category_services = {
-        key: service
-        for key, service in SERVICES.items()
-        if service["category"] == slug
-    }
-
-    return render_template(
-        "category.html",
-        slug=slug,
-        category_title=item["title"],
-        category_description=item["description"],
-        services=category_services,
-    )
-
-
-# ============================================================
-# SERVICE DETAIL
-# ============================================================
-
-@app.route("/service/<slug>", methods=["GET"])
+@app.route("/service/<slug>")
 def service_detail(slug):
-    item = SERVICES.get(slug)
-
-    if item is None:
+    conn = get_db()
+    service = conn.execute("SELECT * FROM services WHERE slug = ?", (slug,)).fetchone()
+    if not service:
+        conn.close()
         abort(404)
+    reviews = conn.execute(
+        "SELECT r.*, u.name FROM reviews r JOIN users u ON r.user_id = u.id "
+        "WHERE r.service_id = ? ORDER BY r.created_at DESC",
+        (service["id"],)
+    ).fetchall()
+    conn.close()
+    return render_template("service.html", service=service, reviews=reviews)
 
-    category_item = CATEGORIES.get(item["category"], {})
 
-    return render_template(
-        "service.html",
-        slug=slug,
-        service_title=item["title"],
-        service_description=item["description"],
-        service_price=item["price"],
-        service_category=item["category"],
-        category_title=category_item.get("title", ""),
+@app.route("/review/<int:service_id>", methods=["POST"])
+@login_required
+def add_review(service_id):
+    rating = int(request.form.get("rating", 0))
+    comment = request.form.get("comment", "").strip()
+    slug = request.form.get("slug", "")
+    if rating < 1 or rating > 5:
+        flash("Оценка должна быть от 1 до 5", "error")
+        return redirect(url_for("service_detail", slug=slug))
+
+    conn = get_db()
+    conn.execute(
+        "INSERT INTO reviews (service_id, user_id, rating, comment) VALUES (?,?,?,?)",
+        (service_id, current_user.id, rating, comment)
     )
+    row = conn.execute(
+        "SELECT AVG(rating) as avg_r, COUNT(*) as cnt FROM reviews WHERE service_id = ?",
+        (service_id,)
+    ).fetchone()
+    conn.execute(
+        "UPDATE services SET rating = ?, reviews_count = ? WHERE id = ?",
+        (round(row["avg_r"], 1), row["cnt"], service_id)
+    )
+    conn.commit()
+    conn.close()
+    flash("Спасибо за отзыв!", "info")
+    return redirect(url_for("service_detail", slug=slug))
 
 
 # ============================================================
-# SEARCH
-# Search results are excluded from indexing.
+# CART / CALCULATOR
 # ============================================================
+@app.route("/add_to_cart/<slug>", methods=["POST"])
+def add_to_cart(slug):
+    conn = get_db()
+    service = conn.execute("SELECT * FROM services WHERE slug = ?", (slug,)).fetchone()
+    conn.close()
+    if not service:
+        abort(404)
+    cart = session.get("cart", {})
+    cart[slug] = cart.get(slug, 0) + 1
+    session["cart"] = cart
+    flash(f"«{service['title']}» добавлен в корзину", "info")
+    return redirect(request.referrer or url_for("catalog"))
 
-@app.route("/search", methods=["GET"])
-def search():
-    query = request.args.get("q", "").strip()[:100]
-    results = []
 
-    if query:
-        query_lower = query.casefold()
+@app.route("/cart")
+def cart():
+    cart = session.get("cart", {})
+    items = []
+    total = 0
+    conn = get_db()
+    for slug, qty in cart.items():
+        service = conn.execute("SELECT * FROM services WHERE slug = ?", (slug,)).fetchone()
+        if service:
+            subtotal = service["price"] * qty
+            total += subtotal
+            items.append({"service": service, "qty": qty, "subtotal": subtotal})
+    conn.close()
+    return render_template("cart.html", items=items, total=total)
 
-        for slug, item in CATEGORIES.items():
-            searchable_text = (
-                item["title"] + " " + item["description"]
-            ).casefold()
 
-            if query_lower in searchable_text:
-                results.append({
-                    "title": item["title"],
-                    "description": item["description"],
-                    "url": url_for("category", slug=slug),
-                })
+@app.route("/cart/update", methods=["POST"])
+def update_cart():
+    slug = request.form.get("slug")
+    action = request.form.get("action")
+    cart = session.get("cart", {})
+    if slug in cart:
+        if action == "inc":
+            cart[slug] += 1
+        elif action == "dec":
+            cart[slug] -= 1
+            if cart[slug] <= 0:
+                del cart[slug]
+        elif action == "remove":
+            del cart[slug]
+    session["cart"] = cart
+    return redirect(url_for("cart"))
 
-        for slug, item in SERVICES.items():
-            searchable_text = (
-                item["title"] + " " + item["description"]
-            ).casefold()
 
-            if query_lower in searchable_text:
-                results.append({
-                    "title": item["title"],
-                    "description": item["description"],
-                    "url": url_for("service_detail", slug=slug),
-                })
+@app.route("/checkout", methods=["POST"])
+@login_required
+def checkout():
+    cart = session.get("cart", {})
+    if not cart:
+        flash("Корзина пуста", "error")
+        return redirect(url_for("cart"))
 
-        for slug, item in ARTICLES.items():
-            searchable_text = (
-                item["title"] + " " + item["description"]
-            ).casefold()
+    conn = get_db()
+    total = 0
+    items_data = []
+    for slug, qty in cart.items():
+        service = conn.execute("SELECT * FROM services WHERE slug = ?", (slug,)).fetchone()
+        if service:
+            total += service["price"] * qty
+            items_data.append((service["id"], qty, service["price"]))
 
-            if query_lower in searchable_text:
-                results.append({
-                    "title": item["title"],
-                    "description": item["description"],
-                    "url": url_for("guide_detail", slug=slug),
-                })
-
-    response = make_response(
-        render_template(
-            "search.html",
-            query=query,
-            results=results,
+    comment = request.form.get("comment", "").strip()
+    cur = conn.execute(
+        "INSERT INTO orders (user_id, total, comment) VALUES (?,?,?)",
+        (current_user.id, total, comment)
+    )
+    order_id = cur.lastrowid
+    for service_id, qty, price in items_data:
+        conn.execute(
+            "INSERT INTO order_items (order_id, service_id, quantity, price) VALUES (?,?,?,?)",
+            (order_id, service_id, qty, price)
         )
-    )
-    response.headers["X-Robots-Tag"] = "noindex, follow"
-    return response
+    conn.commit()
+    conn.close()
+
+    session.pop("cart", None)
+    flash(f"Заказ #{order_id} оформлен. Координатор свяжется с вами.", "info")
+    return redirect(url_for("profile"))
 
 
 # ============================================================
-# GUIDES LIST
-# Canonical URL: /guides
+# AI ASSISTANT PAGE (stub)
 # ============================================================
+@app.route("/ai-assistant", methods=["GET", "POST"])
+def ai_assistant():
+    messages = []
+    if request.method == "POST":
+        question = request.form.get("question", "").strip()
+        if question:
+            conn = get_db()
+            conn.execute(
+                "INSERT INTO ai_messages (user_id, question) VALUES (?,?)",
+                (current_user.id if current_user.is_authenticated else None, question)
+            )
+            conn.commit()
+            conn.close()
+            flash("Ваш вопрос отправлен. Оператор ответит в течение 2 часов.", "info")
+            return redirect(url_for("ai_assistant"))
 
-@app.route("/guides", methods=["GET"])
+    if current_user.is_authenticated:
+        conn = get_db()
+        messages = conn.execute(
+            "SELECT * FROM ai_messages WHERE user_id = ? ORDER BY created_at DESC LIMIT 20",
+            (current_user.id,)
+        ).fetchall()
+        conn.close()
+    return render_template("ai_assistant.html", messages=messages)
+
+
+# ============================================================
+# LEGACY ROUTES (для старых шаблонов)
+# ============================================================
+@app.route("/guides")
 def guides():
-    return render_template(
-        "guides.html",
-        articles=ARTICLES,
-    )
+    return render_template("guides.html", articles=ARTICLES)
 
 
-@app.route("/articles", methods=["GET"])
+@app.route("/articles")
 def articles_redirect():
     return redirect(url_for("guides"), code=301)
 
 
-# ============================================================
-# GUIDE DETAIL
-# ============================================================
-
-@app.route("/guide/<slug>", methods=["GET"])
+@app.route("/guide/<slug>")
 def guide_detail(slug):
     article = ARTICLES.get(slug)
-
     if article is None:
         abort(404)
-
     return render_template(
         "guide.html",
         slug=slug,
@@ -461,126 +660,123 @@ def guide_detail(slug):
     )
 
 
-# ============================================================
-# CHECKLIST
-# ============================================================
+@app.route("/category/<slug>")
+def category(slug):
+    item = CATEGORIES.get(slug)
+    if item is None:
+        abort(404)
+    conn = get_db()
+    services = conn.execute(
+        "SELECT * FROM services WHERE category = ? AND active = 1 ORDER BY rating DESC",
+        (slug,)
+    ).fetchall()
+    conn.close()
+    return render_template(
+        "category.html",
+        slug=slug,
+        category_title=item["title"],
+        category_description=item["description"],
+        services=services,
+    )
 
-@app.route("/checklist", methods=["GET"])
+
+@app.route("/services")
+def services_redirect():
+    return redirect(url_for("catalog"), code=301)
+
+
+@app.route("/search")
+def search():
+    query = request.args.get("q", "").strip()[:100]
+    results = []
+    if query:
+        query_lower = query.casefold()
+        for slug, item in CATEGORIES.items():
+            text = (item["title"] + " " + item["description"]).casefold()
+            if query_lower in text:
+                results.append({
+                    "title": item["title"],
+                    "description": item["description"],
+                    "url": url_for("category", slug=slug)
+                })
+        for slug, item in ARTICLES.items():
+            text = (item["title"] + " " + item["description"]).casefold()
+            if query_lower in text:
+                results.append({
+                    "title": item["title"],
+                    "description": item["description"],
+                    "url": url_for("guide_detail", slug=slug)
+                })
+    response = make_response(render_template("search.html", query=query, results=results))
+    response.headers["X-Robots-Tag"] = "noindex, follow"
+    return response
+
+
+@app.route("/checklist")
 def checklist():
     return render_template("checklist.html")
 
 
-# ============================================================
-# ABOUT
-# ============================================================
-
-@app.route("/about", methods=["GET"])
+@app.route("/about")
 def about():
     return render_template("about.html")
 
 
-# ============================================================
-# CONTACTS
-# ============================================================
-
-@app.route("/contacts", methods=["GET"])
+@app.route("/contacts")
 def contacts():
     return render_template("contacts.html")
 
 
 # ============================================================
-# CONSULTATION FORM
-# This is still a demo form: no data is stored or sent.
+# EXISTING ROUTES
 # ============================================================
+@app.route("/")
+def index():
+    return render_template("index.html")
+
 
 @app.route("/consultation", methods=["GET", "POST"])
 def consultation():
-    if request.method == "GET":
-        return render_template("consultation.html")
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        phone = request.form.get("phone", "").strip()
+        message = request.form.get("message", "").strip()
+        consent = request.form.get("consent")
 
-    name = request.form.get("name", "").strip()
-    phone = request.form.get("phone", "").strip()
-    message = request.form.get("message", "").strip()
-    consent = request.form.get("consent")
+        if not name or not phone or consent != "yes":
+            flash("Заполните обязательные поля и подтвердите согласие", "error")
+            return redirect(url_for("consultation"))
 
-    errors = []
-
-    if not name:
-        errors.append("Укажите имя.")
-    elif len(name) > 100:
-        errors.append("Имя не должно превышать 100 символов.")
-
-    if not phone:
-        errors.append("Укажите номер телефона.")
-    elif len(phone) > 30:
-        errors.append("Номер телефона слишком длинный.")
-
-    if len(message) > 1000:
-        errors.append("Комментарий не должен превышать 1000 символов.")
-
-    if consent != "yes":
-        errors.append("Необходимо отметить согласие.")
-
-    if errors:
-        for error in errors:
-            flash(error, "error")
-
+        conn = get_db()
+        conn.execute(
+            "INSERT INTO consultations (name, phone, message, consent) VALUES (?,?,?,1)",
+            (name, phone, message)
+        )
+        conn.commit()
+        conn.close()
+        flash("Обращение отправлено. Мы свяжемся с вами.", "info")
         return redirect(url_for("consultation"))
-
-    flash(
-        "Проверка формы прошла успешно. Реальная отправка обращений "
-        "пока не подключена, заявка не создана.",
-        "info",
-    )
-
-    return redirect(url_for("consultation"))
+    return render_template("consultation.html")
 
 
-# ============================================================
-# HEALTH CHECK
-# ============================================================
-
-@app.route("/health", methods=["GET"])
+@app.route("/health")
 def health():
     return jsonify({
         "status": "ok",
         "app": app.config["SITE_NAME"],
         "city": app.config["SITE_CITY"],
-        "mode": "demo",
-        "database": False,
+        "mode": "mvp",
+        "database": True,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }), 200
 
 
 # ============================================================
-# ERROR HANDLERS
+# INIT
 # ============================================================
+with app.app_context():
+    init_db()
 
-@app.errorhandler(404)
-def page_not_found(error):
-    return render_template("404.html"), 404
-
-
-@app.errorhandler(500)
-def internal_server_error(error):
-    return render_template("500.html"), 500
-
-
-# ============================================================
-# LOCAL DEVELOPMENT
-# ============================================================
 
 if __name__ == "__main__":
-    debug = os.getenv("FLASK_DEBUG", "0").lower() in {
-        "1",
-        "true",
-        "yes",
-        "on",
-    }
-
-    app.run(
-        host="127.0.0.1",
-        port=int(os.getenv("PORT", "5000")),
-        debug=debug,
-        use_reloader=False,
-    )
+    app.run(host="127.0.0.1", port=int(os.getenv("PORT", "5000")), debug=True)

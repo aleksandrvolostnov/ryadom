@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Корзина — {{ site_name }}{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="page-hero">
+        <p class="eyebrow">Корзина</p>
+        <h1>Калькулятор услуг</h1>
+        <p class="lead">Проверьте состав заказа и итоговую стоимость перед оформлением.</p>
+    </div>
+
+    {% if items %}
+    <section class="section">
+        <div class="content-section" style="padding:0;overflow:hidden;">
+            <table style="width:100%;border-collapse:collapse;">
+                <thead>
+                    <tr style="border-bottom:1px solid var(--border);">
+                        <th style="text-align:left;padding:16px;">Услуга</th>
+                        <th style="text-align:right;padding:16px;">Цена</th>
+                        <th style="text-align:center;padding:16px;">Кол-во</th>
+                        <th style="text-align:right;padding:16px;">Сумма</th>
+                        <th style="padding:16px;width:80px;"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for item in items %}
+                    <tr style="border-bottom:1px solid var(--border);">
+                        <td style="padding:16px;">
+                            <strong>{{ item.service.title }}</strong>
+                            <div class="small muted">{{ item.service.unit }}</div>
+                        </td>
+                        <td style="text-align:right;padding:16px;">{{ '%.0f' | format(item.service.price) }} ₽</td>
+                        <td style="text-align:center;padding:16px;">
+                            <form method="post" action="{{ url_for('update_cart') }}" style="display:inline-flex;gap:8px;align-items:center;">
+                                <input type="hidden" name="slug" value="{{ item.service.slug }}">
+                                <button name="action" value="dec" class="button button-secondary" style="min-height:32px;padding:6px 12px;">−</button>
+                                <span>{{ item.qty }}</span>
+                                <button name="action" value="inc" class="button button-secondary" style="min-height:32px;padding:6px 12px;">+</button>
+                            </form>
+                        </td>
+                        <td style="text-align:right;padding:16px;"><strong>{{ '%.0f' | format(item.subtotal) }} ₽</strong></td>
+                        <td style="padding:16px;">
+                            <form method="post" action="{{ url_for('update_cart') }}" style="display:inline;">
+                                <input type="hidden" name="slug" value="{{ item.service.slug }}">
+                                <button name="action" value="remove" style="background:none;border:none;color:var(--clay-500);cursor:pointer;font-size:13px;">Удалить</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div style="text-align:right;margin:24px 0;">
+            <p class="muted">Итого к оплате:</p>
+            <h2 style="margin:0;">{{ '%.0f' | format(total) }} ₽</h2>
+        </div>
+
+        {% if current_user.is_authenticated %}
+            <form method="post" action="{{ url_for('checkout') }}" class="form" style="max-width:100%;">
+                <label>Комментарий к заказу
+                    <textarea name="comment" rows="3" placeholder="Например: подача к 15:00, адрес: ул. Ленина, 5"></textarea>
+                </label>
+                <button type="submit" class="button">Оформить заказ</button>
+            </form>
+        {% else %}
+            <div class="notice">
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                <p><a href="{{ url_for('login') }}">Войдите</a>, чтобы оформить заказ.</p>
+            </div>
+        {% endif %}
+    </section>
+    {% else %}
+    <section class="section">
+        <div class="empty-state" style="text-align:center;padding:64px 24px;">
+            <div class="card-icon" style="margin:0 auto 20px;width:64px;height:64px;font-size:28px;">
+                <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+            </div>
+            <h3 style="margin-bottom:12px;">Корзина пуста</h3>
+            <p class="muted" style="max-width:400px;margin:0 auto 24px;">Добавьте услуги из каталога, чтобы рассчитать стоимость и оформить заказ.</p>
+            <a href="{{ url_for('catalog') }}" class="button">Перейти в каталог</a>
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

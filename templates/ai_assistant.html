@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}ИИ-ассистент — {{ site_name }}{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="page-hero">
+        <p class="eyebrow">Помощник</p>
+        <h1>ИИ-ассистент «Рядом»</h1>
+        <p class="lead">Задайте вопрос — оператор ответит в течение 2 часов. Ассистент поможет разобраться в порядке действий и подготовить документы.</p>
+    </div>
+
+    <section class="section">
+        <div class="content-section">
+            <form method="post" class="form" style="max-width:100%;">
+                <label>Ваш вопрос
+                    <textarea name="question" rows="4" placeholder="Например: какие документы нужны для похорон?" required></textarea>
+                </label>
+                <button type="submit" class="button">Отправить вопрос</button>
+            </form>
+        </div>
+
+        {% if messages %}
+        <div class="section-heading" style="margin-top:40px;">
+            <h2>Ваши вопросы</h2>
+        </div>
+
+        <div class="checklist-items">
+            {% for m in messages %}
+            <div class="content-section">
+                <p class="small muted">{{ m.created_at }}</p>
+                <p><strong>Вопрос:</strong> {{ m.question }}</p>
+                {% if m.answer %}
+                    <p style="background:var(--sage-100);padding:12px;border-radius:10px;"><strong>Ответ:</strong> {{ m.answer }}</p>
+                {% else %}
+                    <p class="muted"><i class="fa-solid fa-clock" aria-hidden="true"></i> Ожидает ответа оператора</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
