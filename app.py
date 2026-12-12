@@ -35,16 +35,8 @@ app.config["YA_METRICA_ID"] = os.getenv("YA_METRICA_ID", "")
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 
-# Список бесплатных моделей. OpenRouter сам пройдёт по нему,
-# пока какая-нибудь не ответит. "openrouter/free" — универсальный
-# роутер по бесплатным моделям, деньги не спишет никогда.
 OPENROUTER_FREE_MODELS = [
-    "openrouter/free",
-    # при желании можно добавить конкретные бесплатные:
-    # "google/gemma-3-4b-it:free",
-    # "meta-llama/llama-3.3-70b-instruct:free",
-    # "deepseek/deepseek-r1:free",
-    # "qwen/qwen3-8b:free",
+    "nvidia/nemotron-3.5-super-vl:free",
 ]
 
 # ============================================================
@@ -275,8 +267,7 @@ def init_db():
 # ============================================================
 def ask_openrouter(question: str) -> str:
     """
-    Вызывает OpenRouter с бесплатными моделями.
-    Возвращает текст ответа или бросает RuntimeError с понятным сообщением.
+    Вызывает OpenRouter с бесплатными моделями и включенным reasoning.
     """
     if not OPENROUTER_API_KEY:
         raise RuntimeError("OPENROUTER_API_KEY не задан в .env")
@@ -289,8 +280,7 @@ def ask_openrouter(question: str) -> str:
     }
 
     payload = {
-        # Список моделей = автоматический fallback на стороне OpenRouter
-        "models": OPENROUTER_FREE_MODELS,
+        "model": "nvidia/nemotron-3.5-super-vl:free",  # Указываем конкретную модель
         "messages": [
             {
                 "role": "system",
@@ -303,32 +293,29 @@ def ask_openrouter(question: str) -> str:
             },
             {"role": "user", "content": question},
         ],
-        "max_tokens": 600,
-        "temperature": 0.5,
+        "max_tokens": 1000,  # Чуть увеличим, так как reasoning тратит токены на "размышления"
+        "reasoning": {"enabled": True}  # ВКЛЮЧАЕМ РЕЖИМ РАССУЖДЕНИЯ
     }
 
     try:
-        resp = http_requests.post(OPENROUTER_URL, headers=headers, json=payload, timeout=60)
+        resp = http_requests.post(OPENROUTER_URL, headers=headers, json=payload, timeout=90)
     except http_requests.exceptions.Timeout:
-        raise RuntimeError("ИИ не успел ответить, попробуйте ещё раз")
+        raise RuntimeError("ИИ слишком долго думает, попробуйте ещё раз")
     except http_requests.exceptions.RequestException as e:
         raise RuntimeError(f"Сетевая ошибка при обращении к ИИ: {e}")
 
     if resp.status_code == 429:
         raise RuntimeError("Слишком много запросов к ИИ, попробуйте через минуту")
-
-    try:
-        data = resp.json()
-    except ValueError:
-        raise RuntimeError("Некорректный ответ от ИИ")
-
+        
+    data = resp.json()
+    
     if resp.status_code != 200 or "choices" not in data:
         err = data.get("error") or {}
         msg = err.get("message") if isinstance(err, dict) else str(err)
         raise RuntimeError(msg or "AI временно недоступен")
 
+    # Возвращаем только текст ответа
     return data["choices"][0]["message"]["content"].strip()
-
 
 # ============================================================
 # USER MODEL
