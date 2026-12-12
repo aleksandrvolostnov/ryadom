@@ -1,27 +1,93 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://рядом.site/</loc></url>
-  <url><loc>https://рядом.site/catalog</loc></url>
-  <url><loc>https://рядом.site/guides</loc></url>
-  <url><loc>https://рядом.site/checklist</loc></url>
-  <url><loc>https://рядом.site/about</loc></url>
-  <url><loc>https://рядом.site/contacts</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/catalog</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/guides</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/checklist</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/about</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/contacts</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/consultation</loc></url>
 
-  <url><loc>https://рядом.site/category/organization</loc></url>
-  <url><loc>https://рядом.site/category/transport</loc></url>
-  <url><loc>https://рядом.site/category/coffins</loc></url>
-  <url><loc>https://рядом.site/category/ceremony</loc></url>
-  <url><loc>https://рядом.site/category/documents</loc></url>
-  <url><loc>https://рядом.site/category/memorial</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/category/organization</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/category/transport</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/category/coffins</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/category/ceremony</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/category/documents</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/category/memorial</loc></url>
 
-  <url><loc>https://рядом.site/service/organization-consultation</loc></url>
-  <url><loc>https://рядом.site/service/funeral-transport</loc></url>
-  <url><loc>https://рядом.site/service/coffin-selection</loc></url>
-  <url><loc>https://рядом.site/service/farewell-ceremony</loc></url>
-  <url><loc>https://рядом.site/service/documents-check</loc></url>
-  <url><loc>https://рядом.site/service/memorial-services</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/guide/first-steps</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/guide/service-costs</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/guide/documents-guide</loc></url>
 
-  <url><loc>https://рядом.site/guide/first-steps</loc></url>
-  <url><loc>https://рядом.site/guide/service-costs</loc></url>
-  <url><loc>https://рядом.site/guide/documents-guide</loc></url>
+  <!-- Транспорт -->
+  <url><loc>https://www.ritual-ryadom.online/service/transport-hearse</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/transport-hearse-ford</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/transport-bus-30</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/transport-bus-50</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/transport-car-family</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/transport-hearse-premium</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/transport-minibus</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/transport-cargo</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/transport-hearse-long</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/transport-combo</loc></url>
+
+  <!-- Гробы -->
+  <url><loc>https://www.ritual-ryadom.online/service/coffin-wood</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/coffin-premium</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/coffin-lacquered</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/coffin-textile</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/coffin-child</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/coffin-urn</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/coffin-pillow</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/coffin-cross</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/coffin-ribbon</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/coffin-fullset</loc></url>
+
+  <!-- Церемония -->
+  <url><loc>https://www.ritual-ryadom.online/service/ceremony-hall</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/ceremony-hall-premium</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/ceremony-priest</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/ceremony-priest-other</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/ceremony-music</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/ceremony-flowers</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/ceremony-photo</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/ceremony-announcement</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/ceremony-graveside</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/ceremony-full</loc></url>
+
+  <!-- Поминальные -->
+  <url><loc>https://www.ritual-ryadom.online/service/memorial-lunch-30</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/memorial-lunch-50</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/memorial-lunch-100</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/memorial-catering</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/memorial-40days</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/memorial-year</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/memorial-monument</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/memorial-monument-premium</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/memorial-wreath</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/memorial-candles</loc></url>
+
+  <!-- Документы -->
+  <url><loc>https://www.ritual-ryadom.online/service/doc-death-cert</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/doc-medical</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/doc-burial-permit</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/doc-cremation</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/doc-transport-permit</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/doc-grave-docs</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/doc-pension</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/doc-inheritance</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/doc-insurance</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/doc-full-package</loc></url>
+
+  <!-- Под ключ -->
+  <url><loc>https://www.ritual-ryadom.online/service/org-full</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/org-full-premium</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/org-economy</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/org-cremation</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/org-intercity</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/org-international</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/org-urgent</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/org-coordinator</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/org-consultation</loc></url>
+  <url><loc>https://www.ritual-ryadom.online/service/org-custom</loc></url>
 </urlset>
