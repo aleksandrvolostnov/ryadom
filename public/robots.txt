@@ -1,4 +1,9 @@
 User-agent: *
 Allow: /
+Disallow: /cart
+Disallow: /checkout
+Disallow: /profile
+Disallow: /search
+Disallow: /add_to_cart/
 
-Sitemap: https://рядом.site/sitemap.xml
+Sitemap: https://www.ritual-ryadom.online/sitemap.xml
