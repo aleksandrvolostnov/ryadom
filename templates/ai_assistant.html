@@ -5,17 +5,38 @@
     <div class="page-hero">
         <p class="eyebrow">Помощник</p>
         <h1>ИИ-ассистент «Рядом»</h1>
-        <p class="lead">Задайте вопрос — оператор ответит в течение 2 часов. Ассистент поможет разобраться в порядке действий и подготовить документы.</p>
+        <p class="lead">
+            Задайте вопрос — ИИ ответит сразу, а оператор при необходимости уточнит в течение 2 часов.
+            Ассистент поможет разобраться в порядке действий и подготовить документы.
+        </p>
     </div>
 
     <section class="section">
         <div class="content-section">
-            <form method="post" class="form" style="max-width:100%;">
+            <form method="post" class="form" style="max-width:100%;" id="ai-form">
                 <label>Ваш вопрос
-                    <textarea name="question" rows="4" placeholder="Например: какие документы нужны для похорон?" required></textarea>
+                    <textarea
+                        id="ai-question"
+                        name="question"
+                        rows="4"
+                        placeholder="Например: какие документы нужны для похорон?"
+                        required
+                    ></textarea>
                 </label>
-                <button type="submit" class="button">Отправить вопрос</button>
+
+                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
+                    <button type="submit" class="button">Отправить оператору</button>
+                    <button type="button" id="ai-btn" class="button" style="background:#4f46e5;">
+                        🤖 Спросить ИИ
+                    </button>
+                </div>
             </form>
+
+            <div id="ai-box" style="display:none; margin-top:16px; background:var(--sage-100); padding:14px; border-radius:10px;">
+                <strong>🤖 Ответ ИИ:</strong>
+                <p id="ai-text" style="margin:8px 0 0; white-space:pre-wrap;"></p>
+            </div>
+            <p id="ai-err" style="display:none; color:#b00020; margin-top:12px;"></p>
         </div>
 
         {% if messages %}
@@ -29,9 +50,14 @@
                 <p class="small muted">{{ m.created_at }}</p>
                 <p><strong>Вопрос:</strong> {{ m.question }}</p>
                 {% if m.answer %}
-                    <p style="background:var(--sage-100);padding:12px;border-radius:10px;"><strong>Ответ:</strong> {{ m.answer }}</p>
+                    <p style="background:var(--sage-100); padding:12px; border-radius:10px; white-space:pre-wrap;">
+                        <strong>Ответ:</strong> {{ m.answer }}
+                    </p>
                 {% else %}
-                    <p class="muted"><i class="fa-solid fa-clock" aria-hidden="true"></i> Ожидает ответа оператора</p>
+                    <p class="muted">
+                        <i class="fa-solid fa-clock" aria-hidden="true"></i>
+                        Ожидает ответа оператора
+                    </p>
                 {% endif %}
             </div>
             {% endfor %}
@@ -39,4 +65,75 @@
         {% endif %}
     </section>
 </div>
+
+<script>
+(function () {
+    const btn    = document.getElementById('ai-btn');
+    const input  = document.getElementById('ai-question');
+    const box    = document.getElementById('ai-box');
+    const textEl = document.getElementById('ai-text');
+    const errEl  = document.getElementById('ai-err');
+
+    function getCookie(name) {
+        const m = document.cookie.match(new RegExp('(^|;\\s*)' + name + '=([^;]*)'));
+        return m ? decodeURIComponent(m[2]) : '';
+    }
+
+    async function askAI() {
+        const question = input.value.trim();
+        errEl.style.display = 'none';
+        box.style.display = 'none';
+
+        if (!question) {
+            errEl.textContent = 'Введите вопрос';
+            errEl.style.display = 'block';
+            return;
+        }
+
+        btn.disabled = true;
+        const originalLabel = btn.textContent;
+        btn.textContent = 'Думаю…';
+
+        try {
+            const res = await fetch('/api/ai/ask', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken'),
+                },
+                body: JSON.stringify({ question }),
+            });
+
+            const data = await res.json().catch(() => ({}));
+
+            if (!res.ok) {
+                throw new Error(data.error || 'Ошибка запроса к ИИ');
+            }
+
+            textEl.textContent = data.answer || '';
+            box.style.display = 'block';
+
+            // опционально: обновить список вопросов без перезагрузки.
+            // Если хочешь чтобы ответ попал в "Ваши вопросы" прямо сейчас — раскомментируй:
+            // setTimeout(() => location.reload(), 800);
+        } catch (e) {
+            errEl.textContent = '⚠️ ' + e.message;
+            errEl.style.display = 'block';
+        } finally {
+            btn.disabled = false;
+            btn.textContent = originalLabel;
+        }
+    }
+
+    btn.addEventListener('click', askAI);
+
+    // Ctrl/Cmd + Enter — тоже спросить ИИ
+    input.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+            e.preventDefault();
+            askAI();
+        }
+    });
+})();
+</script>
 {% endblock %}
