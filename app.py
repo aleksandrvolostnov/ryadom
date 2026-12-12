@@ -276,7 +276,6 @@ def ask_openrouter(question: str) -> str:
         "Authorization": f"Bearer {OPENROUTER_API_KEY}",
         "Content-Type": "application/json",
         "HTTP-Referer": app.config["SITE_URL"],
-        "X-OpenRouter-Title": app.config["SITE_NAME"],
     }
 
     payload = {
