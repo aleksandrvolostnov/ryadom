@@ -44,28 +44,30 @@
         </div>
         <div class="content-section" style="padding: 0; overflow: hidden;">
             {% if consultations %}
-            <table style="width: 100%; border-collapse: collapse; text-align: left;">
-                <thead>
-                    <tr style="background: var(--sage-100); color: var(--forest-900);">
-                        <th style="padding: 16px 24px; font-weight: 600;">Дата</th>
-                        <th style="padding: 16px 24px; font-weight: 600;">Имя</th>
-                        <th style="padding: 16px 24px; font-weight: 600;">Телефон</th>
-                        <th style="padding: 16px 24px; font-weight: 600;">Сообщение</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for c in consultations %}
-                    <tr style="border-bottom: 1px solid var(--border);">
-                        <td style="padding: 16px 24px; color: var(--muted); white-space: nowrap;">{{ c.created_at }}</td>
-                        <td style="padding: 16px 24px;"><strong>{{ c.name }}</strong></td>
-                        <td style="padding: 16px 24px;"><a href="tel:{{ c.phone }}" style="color: var(--forest-700); text-decoration: none;">{{ c.phone }}</a></td>
-                        <td style="padding: 16px 24px; max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ c.message }}">{{ c.message or "—" }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left; min-width: 600px;">
+                    <thead>
+                        <tr style="background: var(--sage-100); color: var(--forest-900);">
+                            <th style="padding: 16px 24px; font-weight: 600;">Дата</th>
+                            <th style="padding: 16px 24px; font-weight: 600;">Имя</th>
+                            <th style="padding: 16px 24px; font-weight: 600;">Телефон</th>
+                            <th style="padding: 16px 24px; font-weight: 600;">Сообщение</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in consultations %}
+                        <tr style="border-bottom: 1px solid var(--border);">
+                            <td style="padding: 16px 24px; color: var(--muted); white-space: nowrap;">{{ c.created_at }}</td>
+                            <td style="padding: 16px 24px;"><strong>{{ c.name }}</strong></td>
+                            <td style="padding: 16px 24px;"><a href="tel:{{ c.phone }}" style="color: var(--forest-700); text-decoration: none;">{{ c.phone }}</a></td>
+                            <td style="padding: 16px 24px; max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ c.message }}">{{ c.message or "—" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
             {% else %}
-            <div class="empty-state" style="border: none; border-radius: 0;">Заявок пока нет.</div>
+            <div class="empty-state">Заявок пока нет.</div>
             {% endif %}
         </div>
     </div>
@@ -77,40 +79,42 @@
         </div>
         <div class="content-section" style="padding: 0; overflow: hidden;">
             {% if ai_messages %}
-            <table style="width: 100%; border-collapse: collapse; text-align: left;">
-                <thead>
-                    <tr style="background: var(--sage-100); color: var(--forest-900);">
-                        <th style="padding: 16px 24px; font-weight: 600;">Дата</th>
-                        <th style="padding: 16px 24px; font-weight: 600;">Автор</th>
-                        <th style="padding: 16px 24px; font-weight: 600;">Вопрос</th>
-                        <th style="padding: 16px 24px; font-weight: 600;">Ответ ИИ</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for m in ai_messages %}
-                    <tr style="border-bottom: 1px solid var(--border);">
-                        <td style="padding: 16px 24px; color: var(--muted); white-space: nowrap;">{{ m.created_at }}</td>
-                        <td style="padding: 16px 24px;">
-                            {% if m.user_id %}
-                                <span style="display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; background: var(--sage-100); color: var(--forest-900);">User #{{ m.user_id }}</span>
-                            {% else %}
-                                <span style="display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; background: var(--sand-100); color: var(--forest-900);">Аноним</span>
-                            {% endif %}
-                        </td>
-                        <td style="padding: 16px 24px; max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ m.question }}">{{ m.question }}</td>
-                        <td style="padding: 16px 24px; max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ m.answer }}">
-                            {% if m.answer %}
-                                {{ m.answer }}
-                            {% else %}
-                                <span style="color: var(--clay-500); font-weight: 600;">Ожидает</span>
-                            {% endif %}
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left; min-width: 600px;">
+                    <thead>
+                        <tr style="background: var(--sage-100); color: var(--forest-900);">
+                            <th style="padding: 16px 24px; font-weight: 600;">Дата</th>
+                            <th style="padding: 16px 24px; font-weight: 600;">Автор</th>
+                            <th style="padding: 16px 24px; font-weight: 600;">Вопрос</th>
+                            <th style="padding: 16px 24px; font-weight: 600;">Ответ ИИ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in ai_messages %}
+                        <tr style="border-bottom: 1px solid var(--border);">
+                            <td style="padding: 16px 24px; color: var(--muted); white-space: nowrap;">{{ m.created_at }}</td>
+                            <td style="padding: 16px 24px;">
+                                {% if m.user_id %}
+                                    <span style="display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; background: var(--sage-100); color: var(--forest-900);">User #{{ m.user_id }}</span>
+                                {% else %}
+                                    <span style="display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; background: var(--sand-100); color: var(--forest-900);">Аноним</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 16px 24px; max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ m.question }}">{{ m.question }}</td>
+                            <td style="padding: 16px 24px; max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ m.answer }}">
+                                {% if m.answer %}
+                                    {{ m.answer }}
+                                {% else %}
+                                    <span style="color: var(--clay-500); font-weight: 600;">Ожидает</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
             {% else %}
-            <div class="empty-state" style="border: none; border-radius: 0;">Вопросов пока нет.</div>
+            <div class="empty-state">Вопросов пока нет.</div>
             {% endif %}
         </div>
     </div>
@@ -122,35 +126,37 @@
         </div>
         <div class="content-section" style="padding: 0; overflow: hidden;">
             {% if orders %}
-            <table style="width: 100%; border-collapse: collapse; text-align: left;">
-                <thead>
-                    <tr style="background: var(--sage-100); color: var(--forest-900);">
-                        <th style="padding: 16px 24px; font-weight: 600;">ID / Дата</th>
-                        <th style="padding: 16px 24px; font-weight: 600;">ID Юзера</th>
-                        <th style="padding: 16px 24px; font-weight: 600;">Сумма</th>
-                        <th style="padding: 16px 24px; font-weight: 600;">Статус</th>
-                        <th style="padding: 16px 24px; font-weight: 600;">Комментарий</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for o in orders %}
-                    <tr style="border-bottom: 1px solid var(--border);">
-                        <td style="padding: 16px 24px;">
-                            <strong>#{{ o.id }}</strong><br>
-                            <span class="small muted">{{ o.created_at }}</span>
-                        </td>
-                        <td style="padding: 16px 24px;">{{ o.user_id }}</td>
-                        <td style="padding: 16px 24px;"><strong>{{ o.total }} ₽</strong></td>
-                        <td style="padding: 16px 24px;">
-                            <span style="display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; background: var(--sage-100); color: var(--forest-900);">{{ o.status }}</span>
-                        </td>
-                        <td style="padding: 16px 24px; max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ o.comment }}">{{ o.comment or "—" }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left; min-width: 600px;">
+                    <thead>
+                        <tr style="background: var(--sage-100); color: var(--forest-900);">
+                            <th style="padding: 16px 24px; font-weight: 600;">ID / Дата</th>
+                            <th style="padding: 16px 24px; font-weight: 600;">ID Юзера</th>
+                            <th style="padding: 16px 24px; font-weight: 600;">Сумма</th>
+                            <th style="padding: 16px 24px; font-weight: 600;">Статус</th>
+                            <th style="padding: 16px 24px; font-weight: 600;">Комментарий</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for o in orders %}
+                        <tr style="border-bottom: 1px solid var(--border);">
+                            <td style="padding: 16px 24px;">
+                                <strong>#{{ o.id }}</strong><br>
+                                <span class="small muted">{{ o.created_at }}</span>
+                            </td>
+                            <td style="padding: 16px 24px;">{{ o.user_id }}</td>
+                            <td style="padding: 16px 24px;"><strong>{{ o.total }} ₽</strong></td>
+                            <td style="padding: 16px 24px;">
+                                <span style="display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; background: var(--sage-100); color: var(--forest-900);">{{ o.status }}</span>
+                            </td>
+                            <td style="padding: 16px 24px; max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ o.comment }}">{{ o.comment or "—" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
             {% else %}
-            <div class="empty-state" style="border: none; border-radius: 0;">Заказов пока нет.</div>
+            <div class="empty-state">Заказов пока нет.</div>
             {% endif %}
         </div>
     </div>
@@ -162,34 +168,36 @@
         </div>
         <div class="content-section" style="padding: 0; overflow: hidden;">
             {% if users %}
-            <table style="width: 100%; border-collapse: collapse; text-align: left;">
-                <thead>
-                    <tr style="background: var(--sage-100); color: var(--forest-900);">
-                        <th style="padding: 16px 24px; font-weight: 600;">ID</th>
-                        <th style="padding: 16px 24px; font-weight: 600;">Email</th>
-                        <th style="padding: 16px 24px; font-weight: 600;">Имя</th>
-                        <th style="padding: 16px 24px; font-weight: 600;">Телефон</th>
-                        <th style="padding: 16px 24px; font-weight: 600;">Роль</th>
-                        <th style="padding: 16px 24px; font-weight: 600;">Дата регистрации</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for u in users %}
-                    <tr style="border-bottom: 1px solid var(--border);">
-                        <td style="padding: 16px 24px;">{{ u.id }}</td>
-                        <td style="padding: 16px 24px;">{{ u.email }}</td>
-                        <td style="padding: 16px 24px;"><strong>{{ u.name }}</strong></td>
-                        <td style="padding: 16px 24px;">{{ u.phone or "—" }}</td>
-                        <td style="padding: 16px 24px;">
-                            <span style="display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; background: {% if u.role == 'admin' %}var(--forest-700); color: #fff;{% else %}var(--sage-100); color: var(--forest-900);{% endif %}">{{ u.role | upper }}</span>
-                        </td>
-                        <td style="padding: 16px 24px; color: var(--muted);">{{ u.created_at }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left; min-width: 600px;">
+                    <thead>
+                        <tr style="background: var(--sage-100); color: var(--forest-900);">
+                            <th style="padding: 16px 24px; font-weight: 600;">ID</th>
+                            <th style="padding: 16px 24px; font-weight: 600;">Email</th>
+                            <th style="padding: 16px 24px; font-weight: 600;">Имя</th>
+                            <th style="padding: 16px 24px; font-weight: 600;">Телефон</th>
+                            <th style="padding: 16px 24px; font-weight: 600;">Роль</th>
+                            <th style="padding: 16px 24px; font-weight: 600;">Дата регистрации</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr style="border-bottom: 1px solid var(--border);">
+                            <td style="padding: 16px 24px;">{{ u.id }}</td>
+                            <td style="padding: 16px 24px;">{{ u.email }}</td>
+                            <td style="padding: 16px 24px;"><strong>{{ u.name }}</strong></td>
+                            <td style="padding: 16px 24px;">{{ u.phone or "—" }}</td>
+                            <td style="padding: 16px 24px;">
+                                <span style="display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; background: {% if u.role == 'admin' %}var(--forest-700); color: #fff;{% else %}var(--sage-100); color: var(--forest-900);{% endif %}">{{ u.role | upper }}</span>
+                            </td>
+                            <td style="padding: 16px 24px; color: var(--muted);">{{ u.created_at }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
             {% else %}
-            <div class="empty-state" style="border: none; border-radius: 0;">Пользователей пока нет.</div>
+            <div class="empty-state">Пользователей пока нет.</div>
             {% endif %}
         </div>
     </div>
