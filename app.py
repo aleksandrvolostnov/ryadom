@@ -33,8 +33,7 @@ app.config["SITE_NAME"] = os.getenv("SITE_NAME", "Рядом")
 app.config["SITE_CITY"] = os.getenv("SITE_CITY", "Москва")
 app.config["SITE_URL"] = os.getenv("SITE_URL", "http://127.0.0.1:5000").rstrip("/")
 
-# Новое имя базы данных, чтобы Vercel создал её с нуля
-app.config["DATABASE"] = "/tmp/ryadom_v2.db" 
+app.config["DATABASE"] = "ryadom.db"
 app.config["YA_METRICA_ID"] = os.getenv("YA_METRICA_ID", "")
 
 # ============================================================
