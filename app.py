@@ -1,6 +1,8 @@
 import os
+import sys
 import sqlite3
 from datetime import datetime, timezone
+from functools import wraps
 
 from dotenv import load_dotenv
 from flask import (
@@ -15,6 +17,9 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 import requests as http_requests
 
+# Для корректного поиска модулей на Vercel
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+
 load_dotenv()
 
 # ============================================================
@@ -22,11 +27,14 @@ load_dotenv()
 # ============================================================
 app = Flask(__name__, static_folder="public", static_url_path="")
 
+# ИСПРАВЛЕНА ОПЕЧАТКА (добавлено app.config)
 app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "dev-only-change-me")
 app.config["SITE_NAME"] = os.getenv("SITE_NAME", "Рядом")
 app.config["SITE_CITY"] = os.getenv("SITE_CITY", "Москва")
 app.config["SITE_URL"] = os.getenv("SITE_URL", "http://127.0.0.1:5000").rstrip("/")
-app.config["DATABASE"] = os.path.join(app.root_path, "ryadom.db")
+
+# Новое имя базы данных, чтобы Vercel создал её с нуля
+app.config["DATABASE"] = "/tmp/ryadom_v2.db" 
 app.config["YA_METRICA_ID"] = os.getenv("YA_METRICA_ID", "")
 
 # ============================================================
@@ -131,32 +139,19 @@ def init_db():
     """)
     conn.commit()
 
-    # Сид каталога (если пусто)
+    # Сид каталога
     if conn.execute("SELECT COUNT(*) FROM services").fetchone()[0] == 0:
         seed_data = [
-            # === ТРАНСПОРТ (10) ===
-            ("transport-hearse", "transport", "Катафалк Mercedes-Benz", "Перевозка гроба, до 50 км, кондиционер", 15000,
-             "рейс", 4.8, 24),
-            ("transport-hearse-ford", "transport", "Катафалк Ford Transit", "Вместительный, до 70 км", 13000, "рейс",
-             4.6, 18),
-            ("transport-bus-30", "transport", "Автобус для провожающих (30 мест)", "Кондиционер, микрофон", 12000,
-             "рейс", 4.5, 22),
-            ("transport-bus-50", "transport", "Автобус для провожающих (50 мест)", "Туристический класс", 18000, "рейс",
-             4.7, 15),
-            ("transport-car-family", "transport", "Легковой автомобиль для семьи", "Сопровождение кортежа", 8000,
-             "рейс", 4.4, 30),
-            ("transport-hearse-premium", "transport", "Катафалк премиум Cadillac", "Представительский класс", 35000,
-             "рейс", 4.9, 9),
-            ("transport-minibus", "transport", "Микроавтобус (8 мест)", "Для близких родственников", 9000, "рейс", 4.3,
-             12),
-            ("transport-cargo", "transport", "Грузовой транспорт", "Перевозка венков, атрибутики", 7000, "рейс", 4.2,
-             8),
-            ("transport-hearse-long", "transport", "Катафалк межгород", "До 300 км, сопровождение", 45000, "рейс", 4.8,
-             6),
-            ("transport-combo", "transport", "Комплект: катафалк + автобус", "Скидка на комплект", 24000, "рейс", 4.7,
-             14),
-
-            # === ГРОБЫ И ПРИНАДЛЕЖНОСТИ (10) ===
+            ("transport-hearse", "transport", "Катафалк Mercedes-Benz", "Перевозка гроба, до 50 км, кондиционер", 15000, "рейс", 4.8, 24),
+            ("transport-hearse-ford", "transport", "Катафалк Ford Transit", "Вместительный, до 70 км", 13000, "рейс", 4.6, 18),
+            ("transport-bus-30", "transport", "Автобус для провожающих (30 мест)", "Кондиционер, микрофон", 12000, "рейс", 4.5, 22),
+            ("transport-bus-50", "transport", "Автобус для провожающих (50 мест)", "Туристический класс", 18000, "рейс", 4.7, 15),
+            ("transport-car-family", "transport", "Легковой автомобиль для семьи", "Сопровождение кортежа", 8000, "рейс", 4.4, 30),
+            ("transport-hearse-premium", "transport", "Катафалк премиум Cadillac", "Представительский класс", 35000, "рейс", 4.9, 9),
+            ("transport-minibus", "transport", "Микроавтобус (8 мест)", "Для близких родственников", 9000, "рейс", 4.3, 12),
+            ("transport-cargo", "transport", "Грузовой транспорт", "Перевозка венков, атрибутики", 7000, "рейс", 4.2, 8),
+            ("transport-hearse-long", "transport", "Катафалк межгород", "До 300 км, сопровождение", 45000, "рейс", 4.8, 6),
+            ("transport-combo", "transport", "Комплект: катафалк + автобус", "Скидка на комплект", 24000, "рейс", 4.7, 14),
             ("coffin-wood", "coffins", "Гроб деревянный классика", "Сосна, внутренняя отделка", 25000, "шт.", 4.7, 31),
             ("coffin-premium", "coffins", "Гроб премиум дуб", "Дуб, резьба, атлас", 85000, "шт.", 4.9, 12),
             ("coffin-lacquered", "coffins", "Гроб лакированный", "Полированное дерево", 45000, "шт.", 4.6, 19),
@@ -166,96 +161,62 @@ def init_db():
             ("coffin-pillow", "coffins", "Постель в гроб", "Атлас, кружево", 3500, "шт.", 4.4, 40),
             ("coffin-cross", "coffins", "Крест на гроб", "Дерево, металл", 2000, "шт.", 4.6, 25),
             ("coffin-ribbon", "coffins", "Ленты и траурные атрибуты", "Комплект лент", 1500, "шт.", 4.2, 33),
-            ("coffin-fullset", "coffins", "Полный комплект принадлежностей", "Постель, крест, ленты, подушка", 7000,
-             "шт.", 4.7, 21),
-
-            # === ЦЕРЕМОНИЯ (10) ===
+            ("coffin-fullset", "coffins", "Полный комплект принадлежностей", "Постель, крест, ленты, подушка", 7000, "шт.", 4.7, 21),
             ("ceremony-hall", "ceremony", "Зал прощания (2 часа)", "До 50 человек, музыка", 18000, "усл.", 4.6, 22),
-            ("ceremony-hall-premium", "ceremony", "Зал прощания премиум", "До 100 человек, живой звук", 45000, "усл.",
-             4.8, 11),
+            ("ceremony-hall-premium", "ceremony", "Зал прощания премиум", "До 100 человек, живой звук", 45000, "усл.", 4.8, 11),
             ("ceremony-priest", "ceremony", "Отпевание (православное)", "Священник, хор", 12000, "усл.", 4.9, 28),
-            ("ceremony-priest-other", "ceremony", "Отпевание (другая конфессия)", "По согласованию", 15000, "усл.", 4.7,
-             7),
-            ("ceremony-music", "ceremony", "Музыкальное сопровождение", "Живая музыка или запись", 8000, "усл.", 4.5,
-             14),
-            ("ceremony-flowers", "ceremony", "Траурная флористика", "Венки, корзины, композиции", 10000, "усл.", 4.6,
-             35),
-            ("ceremony-photo", "ceremony", "Фото- и видеосъёмка церемонии", "Профессиональный оператор", 15000, "усл.",
-             4.4, 9),
+            ("ceremony-priest-other", "ceremony", "Отпевание (другая конфессия)", "По согласованию", 15000, "усл.", 4.7, 7),
+            ("ceremony-music", "ceremony", "Музыкальное сопровождение", "Живая музыка или запись", 8000, "усл.", 4.5, 14),
+            ("ceremony-flowers", "ceremony", "Траурная флористика", "Венки, корзины, композиции", 10000, "усл.", 4.6, 35),
+            ("ceremony-photo", "ceremony", "Фото- и видеосъёмка церемонии", "Профессиональный оператор", 15000, "усл.", 4.4, 9),
             ("ceremony-announcement", "ceremony", "Некролог и объявления", "Публикация в СМИ", 5000, "усл.", 4.3, 12),
             ("ceremony-graveside", "ceremony", "Церемония у могилы", "Организация захоронения", 20000, "усл.", 4.7, 18),
-            ("ceremony-full", "ceremony", "Полная организация церемонии", "Зал + отпевание + музыка", 55000, "усл.",
-             4.8, 16),
-
-            # === ПОМИНАЛЬНЫЕ УСЛУГИ (10) ===
-            ("memorial-lunch-30", "memorial", "Поминальный обед (30 персон)", "Кафе, базовое меню", 45000, "усл.", 4.4,
-             15),
-            ("memorial-lunch-50", "memorial", "Поминальный обед (50 персон)", "Ресторан, расширенное меню", 80000,
-             "усл.", 4.5, 10),
-            ("memorial-lunch-100", "memorial", "Поминальный обед (100 персон)", "Банкетный зал", 150000, "усл.", 4.6,
-             6),
+            ("ceremony-full", "ceremony", "Полная организация церемонии", "Зал + отпевание + музыка", 55000, "усл.", 4.8, 16),
+            ("memorial-lunch-30", "memorial", "Поминальный обед (30 персон)", "Кафе, базовое меню", 45000, "усл.", 4.4, 15),
+            ("memorial-lunch-50", "memorial", "Поминальный обед (50 персон)", "Ресторан, расширенное меню", 80000, "усл.", 4.5, 10),
+            ("memorial-lunch-100", "memorial", "Поминальный обед (100 персон)", "Банкетный зал", 150000, "усл.", 4.6, 6),
             ("memorial-catering", "memorial", "Кейтеринг на поминки", "Выездное обслуживание", 60000, "усл.", 4.3, 8),
             ("memorial-40days", "memorial", "Организация 40 дней", "Поминальная встреча", 35000, "усл.", 4.5, 11),
             ("memorial-year", "memorial", "Годовая поминальная встреча", "Организация и меню", 40000, "усл.", 4.4, 7),
             ("memorial-monument", "memorial", "Памятник стандартный", "Гранит, установка", 55000, "шт.", 4.7, 20),
-            ("memorial-monument-premium", "memorial", "Памятник премиум", "Мрамор, индивидуальная работа", 150000,
-             "шт.", 4.9, 5),
+            ("memorial-monument-premium", "memorial", "Памятник премиум", "Мрамор, индивидуальная работа", 150000, "шт.", 4.9, 5),
             ("memorial-wreath", "memorial", "Траурный венок", "Живые цветы, лента", 4000, "шт.", 4.5, 42),
-            ("memorial-candles", "memorial", "Поминальные свечи и атрибуты", "Набор для поминовения", 2500, "шт.", 4.3,
-             29),
-
-            # === ДОКУМЕНТЫ (10) ===
-            ("doc-death-cert", "documents", "Получение свидетельства о смерти", "Сопровождение в ЗАГС", 5000, "усл.",
-             4.9, 40),
-            ("doc-medical", "documents", "Медицинское свидетельство", "Получение в медучреждении", 4000, "усл.", 4.8,
-             35),
-            ("doc-burial-permit", "documents", "Разрешение на захоронение", "Оформление документов", 6000, "усл.", 4.7,
-             22),
+            ("memorial-candles", "memorial", "Поминальные свечи и атрибуты", "Набор для поминовения", 2500, "шт.", 4.3, 29),
+            ("doc-death-cert", "documents", "Получение свидетельства о смерти", "Сопровождение в ЗАГС", 5000, "усл.", 4.9, 40),
+            ("doc-medical", "documents", "Медицинское свидетельство", "Получение в медучреждении", 4000, "усл.", 4.8, 35),
+            ("doc-burial-permit", "documents", "Разрешение на захоронение", "Оформление документов", 6000, "усл.", 4.7, 22),
             ("doc-cremation", "documents", "Документы для кремации", "Полный пакет", 8000, "усл.", 4.6, 14),
-            ("doc-transport-permit", "documents", "Разрешение на перевозку", "Межгород, международное", 10000, "усл.",
-             4.5, 9),
-            ("doc-grave-docs", "documents", "Документы на место захоронения", "Оформление участка", 7000, "усл.", 4.6,
-             18),
+            ("doc-transport-permit", "documents", "Разрешение на перевозку", "Межгород, международное", 10000, "усл.", 4.5, 9),
+            ("doc-grave-docs", "documents", "Документы на место захоронения", "Оформление участка", 7000, "усл.", 4.6, 18),
             ("doc-pension", "documents", "Оформление пенсии по потере", "Помощь с документами", 5000, "усл.", 4.7, 26),
-            ("doc-inheritance", "documents", "Консультация по наследству", "Первичная консультация", 3000, "усл.", 4.4,
-             15),
+            ("doc-inheritance", "documents", "Консультация по наследству", "Первичная консультация", 3000, "усл.", 4.4, 15),
             ("doc-insurance", "documents", "Страховые выплаты", "Помощь в получении", 6000, "усл.", 4.5, 11),
-            ("doc-full-package", "documents", "Полный пакет документов", "Все документы под ключ", 25000, "усл.", 4.8,
-             33),
-
-            # === ОРГАНИЗАЦИЯ ПОД КЛЮЧ (10) ===
-            ("org-full", "organization", "Организация под ключ (базовый)", "Все работы + координатор", 120000, "усл.",
-             4.8, 56),
-            ("org-full-premium", "organization", "Организация под ключ (премиум)", "Расширенный пакет", 250000, "усл.",
-             4.9, 23),
+            ("doc-full-package", "documents", "Полный пакет документов", "Все документы под ключ", 25000, "усл.", 4.8, 33),
+            ("org-full", "organization", "Организация под ключ (базовый)", "Все работы + координатор", 120000, "усл.", 4.8, 56),
+            ("org-full-premium", "organization", "Организация под ключ (премиум)", "Расширенный пакет", 250000, "усл.", 4.9, 23),
             ("org-economy", "organization", "Эконом-организация", "Минимальный набор услуг", 75000, "усл.", 4.5, 41),
             ("org-cremation", "organization", "Кремация под ключ", "Все документы и церемония", 95000, "усл.", 4.7, 19),
-            ("org-intercity", "organization", "Межгород под ключ", "Транспортировка + организация", 180000, "усл.", 4.6,
-             8),
-            ("org-international", "organization", "Международная перевозка", "Груз 200, документы", 350000, "усл.", 4.8,
-             4),
-            ("org-urgent", "organization", "Срочная организация (24 часа)", "Ускоренный порядок", 160000, "усл.", 4.7,
-             12),
-            ("org-coordinator", "organization", "Только координатор", "Сопровождение без услуг", 30000, "усл.", 4.9,
-             47),
-            ("org-consultation", "organization", "Консультация по организации", "Первичная встреча", 0, "усл.", 4.8,
-             68),
+            ("org-intercity", "organization", "Межгород под ключ", "Транспортировка + организация", 180000, "усл.", 4.6, 8),
+            ("org-international", "organization", "Международная перевозка", "Груз 200, документы", 350000, "усл.", 4.8, 4),
+            ("org-urgent", "organization", "Срочная организация (24 часа)", "Ускоренный порядок", 160000, "усл.", 4.7, 12),
+            ("org-coordinator", "organization", "Только координатор", "Сопровождение без услуг", 30000, "усл.", 4.9, 47),
+            ("org-consultation", "organization", "Консультация по организации", "Первичная встреча", 0, "усл.", 4.8, 68),
             ("org-custom", "organization", "Индивидуальный пакет", "Составляется под семью", 100000, "усл.", 4.7, 15),
         ]
-        # Сид тестовых пользователей (если пусто)
+        
         if conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
             conn.executemany(
                 "INSERT INTO users (email, password_hash, name, phone, role) VALUES (?,?,?,?,?)",
                 [
                     ("family@test.ru", generate_password_hash("123456"), "Тестовая семья", "+79001234567", "family"),
-                    ("partner@test.ru", generate_password_hash("123456"), "Тестовый партнёр", "+79007654321",
-                     "partner"),
+                    ("partner@test.ru", generate_password_hash("123456"), "Тестовый партнёр", "+79007654321", "partner"),
+                    ("admin@test.ru", generate_password_hash("admin123"), "Администратор", "+79000000000", "admin"),
                 ]
             )
             conn.commit()
+            
         conn.executemany(
-            "INSERT INTO services (slug, category, title, description, price, unit, rating, reviews_count) "
-            "VALUES (?,?,?,?,?,?,?,?)",
+            "INSERT INTO services (slug, category, title, description, price, unit, rating, reviews_count) VALUES (?,?,?,?,?,?,?,?)",
             seed_data
         )
         conn.commit()
@@ -266,9 +227,6 @@ def init_db():
 # OPENROUTER HELPER
 # ============================================================
 def ask_openrouter(question: str) -> str:
-    """
-    Вызывает OpenRouter с бесплатными моделями и включенным reasoning.
-    """
     if not OPENROUTER_API_KEY:
         raise RuntimeError("OPENROUTER_API_KEY не задан в .env")
 
@@ -279,7 +237,7 @@ def ask_openrouter(question: str) -> str:
     }
 
     payload = {
-        "model": "nvidia/nemotron-3.5-super-vl:free",  # Указываем конкретную модель
+        "model": "nvidia/nemotron-3.5-super-vl:free",
         "messages": [
             {
                 "role": "system",
@@ -292,8 +250,8 @@ def ask_openrouter(question: str) -> str:
             },
             {"role": "user", "content": question},
         ],
-        "max_tokens": 1000,  # Чуть увеличим, так как reasoning тратит токены на "размышления"
-        "reasoning": {"enabled": True}  # ВКЛЮЧАЕМ РЕЖИМ РАССУЖДЕНИЯ
+        "max_tokens": 1000,
+        "reasoning": {"enabled": True}
     }
 
     try:
@@ -313,8 +271,8 @@ def ask_openrouter(question: str) -> str:
         msg = err.get("message") if isinstance(err, dict) else str(err)
         raise RuntimeError(msg or "AI временно недоступен")
 
-    # Возвращаем только текст ответа
     return data["choices"][0]["message"]["content"].strip()
+
 
 # ============================================================
 # USER MODEL
@@ -341,30 +299,12 @@ def load_user(user_id):
 # LEGACY DATA
 # ============================================================
 CATEGORIES = {
-    "organization": {
-        "title": "Организация похорон",
-        "description": "Информация об основных организационных шагах, подготовке и вопросах к исполнителям.",
-    },
-    "transport": {
-        "title": "Ритуальный транспорт",
-        "description": "Что уточнить о маршруте, времени подачи, условиях перевозки и стоимости.",
-    },
-    "coffins": {
-        "title": "Гробы и принадлежности",
-        "description": "Как сравнивать комплектацию, материалы, товары и их стоимость.",
-    },
-    "ceremony": {
-        "title": "Организация церемонии прощания",
-        "description": "Информация о подготовке церемонии и согласовании её основных деталей.",
-    },
-    "documents": {
-        "title": "Документы и оформление",
-        "description": "Справочная информация о документах и организационных вопросах.",
-    },
-    "memorial": {
-        "title": "Поминки и памятные услуги",
-        "description": "Информация о поминальных встречах и памятных услугах.",
-    },
+    "organization": {"title": "Организация похорон", "description": "Информация об основных организационных шагах, подготовке и вопросах к исполнителям."},
+    "transport": {"title": "Ритуальный транспорт", "description": "Что уточнить о маршруте, времени подачи, условиях перевозки и стоимости."},
+    "coffins": {"title": "Гробы и принадлежности", "description": "Как сравнивать комплектацию, материалы, товары и их стоимость."},
+    "ceremony": {"title": "Организация церемонии прощания", "description": "Информация о подготовке церемонии и согласовании её основных деталей."},
+    "documents": {"title": "Документы и оформление", "description": "Справочная информация о документах и организационных вопросах."},
+    "memorial": {"title": "Поминки и памятные услуги", "description": "Информация о поминальных встречах и памятных услугах."},
 }
 
 ARTICLES = {
@@ -474,6 +414,9 @@ def login():
         if user and check_password_hash(user["password_hash"], password):
             login_user(User(user["id"], user["email"], user["name"], user["role"]))
             flash(f"Добро пожаловать, {user['name']}!", "info")
+            # Если это админ, сразу перенаправляем в админку
+            if user["role"] == "admin":
+                return redirect(url_for("admin_dashboard"))
             return redirect(url_for("index"))
         flash("Неверный email или пароль", "error")
     return render_template("login.html")
@@ -500,7 +443,44 @@ def profile():
 
 
 # ============================================================
-# CATALOG
+# ADMIN PANEL
+# ============================================================
+def admin_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if not current_user.is_authenticated or current_user.role != 'admin':
+            flash("У вас нет прав для доступа к этой странице", "error")
+            return redirect(url_for("index"))
+        return f(*args, **kwargs)
+    return decorated_function
+
+
+@app.route("/admin")
+@login_required
+@admin_required
+def admin_dashboard():
+    try:
+        conn = get_db()
+        users = conn.execute("SELECT * FROM users ORDER BY created_at DESC").fetchall()
+        consultations = conn.execute("SELECT * FROM consultations ORDER BY created_at DESC").fetchall()
+        orders = conn.execute("SELECT * FROM orders ORDER BY created_at DESC").fetchall()
+        ai_messages = conn.execute("SELECT * FROM ai_messages ORDER BY created_at DESC").fetchall()
+        conn.close()
+        
+        return render_template(
+            "admin.html",
+            users=users,
+            consultations=consultations,
+            orders=orders,
+            ai_messages=ai_messages
+        )
+    except Exception as e:
+        # Показываем ошибку на экране, если база данных сломана
+        return f"<h1>Ошибка базы данных</h1><p>Текст ошибки: {e}</p><p>Попробуйте сделать Redeploy.</p>", 500
+
+
+# ============================================================
+# CATALOG & OTHER ROUTES (без изменений)
 # ============================================================
 @app.route("/catalog")
 def catalog():
@@ -534,7 +514,6 @@ def catalog():
         current_category=category
     )
 
-
 @app.route("/service/<slug>")
 def service_detail(slug):
     conn = get_db()
@@ -549,7 +528,6 @@ def service_detail(slug):
     ).fetchall()
     conn.close()
     return render_template("service.html", service=service, reviews=reviews)
-
 
 @app.route("/review/<int:service_id>", methods=["POST"])
 @login_required
@@ -579,10 +557,6 @@ def add_review(service_id):
     flash("Спасибо за отзыв!", "info")
     return redirect(url_for("service_detail", slug=slug))
 
-
-# ============================================================
-# CART
-# ============================================================
 @app.route("/add_to_cart/<slug>", methods=["POST"])
 def add_to_cart(slug):
     conn = get_db()
@@ -595,7 +569,6 @@ def add_to_cart(slug):
     session["cart"] = cart
     flash(f"«{service['title']}» добавлен в корзину", "info")
     return redirect(request.referrer or url_for("catalog"))
-
 
 @app.route("/cart")
 def cart():
@@ -611,7 +584,6 @@ def cart():
             items.append({"service": service, "qty": qty, "subtotal": subtotal})
     conn.close()
     return render_template("cart.html", items=items, total=total)
-
 
 @app.route("/cart/update", methods=["POST"])
 def update_cart():
@@ -629,7 +601,6 @@ def update_cart():
             del cart[slug]
     session["cart"] = cart
     return redirect(url_for("cart"))
-
 
 @app.route("/checkout", methods=["POST"])
 @login_required
@@ -666,10 +637,6 @@ def checkout():
     flash(f"Заказ #{order_id} оформлен. Координатор свяжется с вами.", "info")
     return redirect(url_for("profile"))
 
-
-# ============================================================
-# AI ASSISTANT
-# ============================================================
 @app.route("/ai-assistant", methods=["GET", "POST"])
 def ai_assistant():
     messages = []
@@ -679,7 +646,6 @@ def ai_assistant():
         if question:
             conn = get_db()
 
-            # 1) сохраняем вопрос
             cur = conn.execute(
                 "INSERT INTO ai_messages (user_id, question) VALUES (?,?)",
                 (current_user.id if current_user.is_authenticated else None, question)
@@ -687,7 +653,6 @@ def ai_assistant():
             msg_id = cur.lastrowid
             conn.commit()
 
-            # 2) спрашиваем OpenRouter
             ai_answer = None
             ai_error = None
             try:
@@ -695,7 +660,6 @@ def ai_assistant():
             except Exception as e:
                 ai_error = str(e)
 
-            # 3) сохраняем ответ
             if ai_answer:
                 conn.execute(
                     "UPDATE ai_messages SET answer = ? WHERE id = ?",
@@ -706,10 +670,7 @@ def ai_assistant():
                 flash("ИИ ответил. Оператор при необходимости уточнит.", "info")
             else:
                 conn.close()
-                flash(
-                    f"ИИ временно недоступен ({ai_error}). Оператор ответит в течение 2 часов.",
-                    "error"
-                )
+                flash(f"ИИ временно недоступен ({ai_error}). Оператор ответит в течение 2 часов.", "error")
 
             return redirect(url_for("ai_assistant"))
 
@@ -723,10 +684,8 @@ def ai_assistant():
 
     return render_template("ai_assistant.html", messages=messages)
 
-
 @app.route("/api/ai/ask", methods=["POST"])
 def api_ai_ask():
-    """JSON-эндпоинт для AJAX-кнопки «Спросить ИИ»."""
     data = request.get_json(silent=True) or {}
     question = (data.get("question") or "").strip()
     if not question:
@@ -737,7 +696,6 @@ def api_ai_ask():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
-    # сохраняем вопрос+ответ, если пользователь залогинен
     if current_user.is_authenticated:
         conn = get_db()
         conn.execute(
@@ -749,19 +707,13 @@ def api_ai_ask():
 
     return jsonify({"answer": answer})
 
-
-# ============================================================
-# LEGACY ROUTES
-# ============================================================
 @app.route("/guides")
 def guides():
     return render_template("guides.html", articles=ARTICLES)
 
-
 @app.route("/articles")
 def articles_redirect():
     return redirect(url_for("guides"), code=301)
-
 
 @app.route("/guide/<slug>")
 def guide_detail(slug):
@@ -775,7 +727,6 @@ def guide_detail(slug):
         article_description=article["description"],
         article_sections=article["sections"],
     )
-
 
 @app.route("/category/<slug>")
 def category(slug):
@@ -796,11 +747,9 @@ def category(slug):
         services=services,
     )
 
-
 @app.route("/services")
 def services_redirect():
     return redirect(url_for("catalog"), code=301)
-
 
 @app.route("/search")
 def search():
@@ -828,29 +777,21 @@ def search():
     response.headers["X-Robots-Tag"] = "noindex, follow"
     return response
 
-
 @app.route("/checklist")
 def checklist():
     return render_template("checklist.html")
-
 
 @app.route("/about")
 def about():
     return render_template("about.html")
 
-
 @app.route("/contacts")
 def contacts():
     return render_template("contacts.html")
 
-
-# ============================================================
-# EXISTING ROUTES
-# ============================================================
 @app.route("/")
 def index():
     return render_template("index.html")
-
 
 @app.route("/consultation", methods=["GET", "POST"])
 def consultation():
@@ -875,7 +816,6 @@ def consultation():
         return redirect(url_for("consultation"))
     return render_template("consultation.html")
 
-
 @app.route("/health")
 def health():
     return jsonify({
@@ -895,6 +835,7 @@ def health():
 with app.app_context():
     init_db()
 
+application = app
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=int(os.getenv("PORT", "5000")), debug=True)
